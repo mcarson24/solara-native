@@ -1,121 +1,114 @@
-import { useState, useEffect, useRef } from 'react'
-import {Events, WML} from "@wailsio/runtime";
-import {GreetService} from "../bindings/changeme";
+import { useState } from "react"
+import { Header } from "./components/Header"
+import { FocusedCountdown } from "./components/FocusedCountdown"
+import { MilestoneList } from "./components/MilestoneList"
+import { type Milestone } from "./types/Milestone"
+import { CalendarArrowRight } from "lucide-react"
+// import milestoneData from "./data/milestones.json"
+import { Timeline } from "@calendarjs/react"
+import "@calendarjs/ce/dist/style.css"
 
-// Show the actual Wails version this project was generated against.
-const wailsVersion = "v3.0.0";
+import "./index.css"
 
-function App() {
-  const [name, setName] = useState<string>('');
-  const [time, setTime] = useState<string>('Listening for Time event...');
+export default () => {
+  const [milestones, setMilestones] = useState<Milestone[]>(milestoneData)
+  const [focusedMilestone, setfocusedMilestone] = useState(milestones[0])
+  const [timelineVisible, setTimelineVisible] = useState(false)
 
-  const titleNameRef = useRef<HTMLSpanElement | null>(null);
-  const toastRef = useRef<HTMLDivElement | null>(null);
-  const resultRef = useRef<HTMLSpanElement | null>(null);
-  const toastTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const updateFocusMilestone = (milestone: Milestone) =>
+    setfocusedMilestone(milestone)
 
-  // Crossfade the framework word in the heading ("Wails + React") to the name
-  // the user entered ("Wails + <name>"): the old word fades out while the new one
-  // fades in over the same spot.
-  const swapTitleName = (name: string) => {
-    const titleNameElement = titleNameRef.current;
-    if (!titleNameElement) {
-      return;
-    }
-    const current = titleNameElement.querySelector('.title-name-text:not(.is-outgoing)');
-    if (!current || current.textContent === name) {
-      return;
-    }
-    const incoming = document.createElement('span');
-    incoming.className = 'title-name-text is-entering';
-    incoming.textContent = name;
-    current.classList.add('is-outgoing');
-    titleNameElement.appendChild(incoming);
-    // Force a reflow so the transitions run from the starting state.
-    void incoming.offsetWidth;
-    incoming.classList.remove('is-entering');
-    current.classList.add('is-leaving');
-    current.addEventListener('transitionend', () => current.remove(), {once: true});
-  };
+  const upcomingMilestones = () => {
+    return [...milestones]
+      .filter((milestone) => new Date() < new Date(milestone.date)) // Remove milestones that have passed.
+      .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime()) // Order milestones by date (nearest to furthest away)
+  }
 
-  // Pop the toast with the message Go returned, then auto-dismiss it.
-  const showToast = (message: string) => {
-    if (resultRef.current) {
-      resultRef.current.innerText = message;
-    }
-    if (toastRef.current) {
-      toastRef.current.classList.add('is-visible');
-    }
-    clearTimeout(toastTimer.current);
-    toastTimer.current = setTimeout(() => {
-      if (toastRef.current) {
-        toastRef.current.classList.remove('is-visible');
-      }
-    }, 4000);
-  };
+  const orderedMilestones = () => {
+    return [...upcomingMilestones()].sort(
+      (a, b) => Number(b.pinned) - Number(a.pinned),
+    ) // Sort milestones by pinned status
+  }
 
-  const doGreet = () => {
-    let n = name || 'anonymous';
-    swapTitleName(n);
-    GreetService.Greet(n).then(showToast).catch(console.error);
-  };
+  const togglePinned = (id: number) => {
+    setMilestones((current) =>
+      current.map((milestone) =>
+        milestone.id === id
+          ? { ...milestone, pinned: !milestone.pinned }
+          : milestone,
+      ),
+    )
+  }
 
-  useEffect(() => {
-    Events.On('time', (timeValue: any) => {
-      // On a narrow screen the full RFC1123 stamp is too wide for the footer, so
-      // show just the clock time there (matching the CSS breakpoint).
-      const full = timeValue.data;
-      const compact = (full.match(/\d{1,2}:\d{2}:\d{2}/) || [full])[0];
-      setTime(window.matchMedia('(max-width: 640px)').matches ? compact : full);
-    });
-    // Reload WML so it picks up the wml tags
-    WML.Reload();
-  }, []);
+  const onTimelineToggle = () => setTimelineVisible(!timelineVisible)
 
   return (
-    <>
-      <main className="container">
-        <header className="brand">
-          <a className="brand-mark" data-wml-openURL="https://v3.wails.io" aria-label="Wails website">
-            <img src="/wails.png" className="brand-logo" alt="Wails logo"/>
-          </a>
-          <a className="brand-badge" data-wml-openURL="https://reactjs.org" aria-label="React">
-            <img src="/react.svg" alt="React logo"/>
-          </a>
-        </header>
+    <div className="min-h-screen">
+      <Header />
 
-        <h1 className="title"><span className="title-accent">Wails +</span> <span className="title-name" ref={titleNameRef}><span className="title-name-text">React</span></span></h1>
-        <p className="subtitle">Build beautiful cross-platform apps with Go and React.</p>
+      <main className="max-w-[1400px] mx-auto px-5 lg:px-10 py-6 lg:py-8">
+        <section className="mb-9">
+          <p className="text-solara-accent text-xs font-bold tracking-[2px] uppercase mb-3">
+            A LITTLE CLOSER TO SPRING
+          </p>
 
-        <div className="greet">
-          <div className="input-box">
-            <svg className="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-            <input aria-label="input" className="input" value={name} onChange={(e) => setName(e.target.value)} type="text" placeholder="Your name" autoComplete="off"/>
-            <button aria-label="greet-btn" className="btn" onClick={doGreet}>Greet
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
-            </button>
+          <h1 className="font-heading text-3xl md:text-5xl font-bold tracking-tight leading-tight">
+            Brighter days are
+            <span className="text-solara-accent"> ahead.</span>
+          </h1>
+
+          <p className="text-solara-muted mt-3 text-sm md:text-base">
+            Keep track of the little milestones that make winter easier.
+          </p>
+        </section>
+
+        <div
+          className={`grid grid-cols-1 gap-6 ${timelineVisible ? "min-[1100px]:grid-cols-[minmax(0,1fr)_20rem] xl:grid-cols-[minmax(0,1fr)_22rem]" : ""}`}
+        >
+          <div className="min-w-0">
+            <FocusedCountdown
+              milestone={focusedMilestone}
+              timelineVisible={timelineVisible}
+              onTimelineToggle={onTimelineToggle}
+            ></FocusedCountdown>
           </div>
+          {timelineVisible && (
+            <aside
+              id="upcoming-timeline"
+              aria-labelledby="upcoming-timeline-title"
+              className="min-w-0 rounded-2xl border border-solara-border bg-solara-surface p-4 sm:p-6 min-[1100px]:border-0 min-[1100px]:bg-transparent min-[1100px]:p-0 min-[1100px]:px-2"
+            >
+              <h2
+                id="upcoming-timeline-title"
+                className="flex items-center gap-2 font-heading font-bold text-lg sm:text-xl text-solara-accent min-[1100px]:justify-end"
+              >
+                <CalendarArrowRight className="h-5 w-5 shrink-0" />
+                <span>Upcoming milestones</span>
+              </h2>
+              <Timeline
+                data={upcomingMilestones().slice(0, 5)}
+                format="MMMM DD"
+                align="right"
+              />
+            </aside>
+          )}
         </div>
+        <MilestoneList
+          milestones={orderedMilestones()}
+          onTogglePinned={togglePinned}
+          onUpdateFocusMilestone={updateFocusMilestone}
+          focusedMilestoneId={focusedMilestone.id}
+        />
+
+        {/* <footer className="flex flex-col sm:flex-row justify-between gap-3 border-t border-solara-border mt-14 pt-6 text-solara-muted text-xs">
+          <div className="flex items-center gap-3">
+            <Sun className="w-7 h-7 text-solara-accent" />
+            <span className="font-heading font-bold text-white text-base">
+              Solara
+            </span>
+          </div>
+        </footer> */}
       </main>
-
-      <hr className="footer-divider"/>
-      <footer className="footer">
-        <span className="footer-version"><span>{wailsVersion}</span></span>
-        <span className="footer-time">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-          <span>{time}</span>
-        </span>
-        <a className="footer-docs" data-wml-openURL="https://v3.wails.io" aria-label="Wails documentation">Docs
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg>
-        </a>
-      </footer>
-
-      <div className="toast" ref={toastRef} role="status" aria-live="polite">
-        <span className="toast-label">From Go</span>
-        <span aria-label="result" className="toast-msg" ref={resultRef}></span>
-      </div>
-    </>
+    </div>
   )
 }
-
-export default App

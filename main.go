@@ -36,9 +36,9 @@ func main() {
 	// 'Mac' options tailor the application when running an macOS.
 	app := application.New(application.Options{
 		Name:        "solara",
-		Description: "A demo of using raw HTML & CSS",
+		Description: "Tracking milestones to make winter a little easier",
 		Services: []application.Service{
-			application.NewService(&GreetService{}),
+			application.NewService(&MilestonesService{}),
 		},
 		Assets: application.AssetOptions{
 			Handler: application.AssetFileServerFS(assets),
