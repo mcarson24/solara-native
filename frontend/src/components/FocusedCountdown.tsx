@@ -55,9 +55,9 @@ export const FocusedCountdown = ({
   return (
     <section
       id="featured-event"
-      className="flex-1 relative overflow-hidden rounded-2xl border border-solara-border bg-[#20231f] min-h-[340px]"
+      className="relative isolate overflow-hidden rounded-3xl border border-solara-border bg-[#20231f] min-h-[500px] shadow-2xl shadow-black/20"
     >
-      <div className="absolute inset-0 md:w-[42%]">
+      <div className="absolute inset-0 -z-10">
         <img
           src={image}
           alt=""
@@ -70,54 +70,47 @@ export const FocusedCountdown = ({
           className="w-full h-full object-cover"
         />
 
-        <div className="absolute inset-0 bg-linear-to-r from-transparent via-[#20231f]/50 to-[#20231f]"></div>
-
-        <div className="absolute inset-0 bg-linear-to-t from-[#20231f]/30 to-transparent"></div>
+        <div className="absolute inset-0 bg-linear-to-t from-[#101a14] via-[#101a14]/80 to-[#101a14]/10"></div>
+        <div className="absolute inset-0 bg-linear-to-r from-[#101a14]/60 to-transparent"></div>
       </div>
 
-      <div className="relative z-10 md:ml-[38%] p-4 sm:p-6 md:p-9">
+      <div className="relative flex min-h-[500px] flex-col justify-end p-5 sm:p-9">
         <div className="flex items-start justify-between">
           <div>
             <p className="text-solara-accent text-xs font-bold tracking-widest uppercase flex items-center gap-2">
               <span className="w-2 h-2 rounded-full bg-solara-accent"></span>
-              Next Milestone
+              Selected Milestone
             </p>
 
             <h2
               id="featured-title"
-              className="font-heading text-3xl md:text-4xl font-bold mt-3"
+              className="font-heading text-3xl sm:text-4xl font-bold mt-4 tracking-tight"
             >
               {milestone.title}
             </h2>
 
-            <p id="featured-date" className="text-solara-muted mt-1">
+            <p id="featured-date" className="text-white/70 mt-3 text-sm">
               {readableDate()}
             </p>
           </div>
 
-          {/* <Sunset className="w-12 h-12 text-solara-accent shrink-0 hidden sm:block" /> */}
-          {
-            <Icon className="w-12 h-12 text-solara-accent shrink-0 hidden sm:block" />
-          }
+          <Icon className="ml-4 w-10 h-10 text-solara-accent shrink-0 hidden sm:block" />
         </div>
 
-        <div
-          id="featured-countdown"
-          className="flex items-center gap-2 md:gap-5 mt-10"
-        >
-          <div className="min-w-0 flex flex-col gap-1 font-heading text-4xl md:text-6xl font-bold tabular-nums sm:tracking-widest">
+        <div className="flex items-center mt-9">
+          <div className="min-w-0">
             <Countdown
               renderer={renderer}
               date={date().valueOf()}
-              daysInHours={true}
+              daysInHours={false}
             />
           </div>
         </div>
 
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-t border-solara-border mt-8 pt-5">
+        <div className="flex flex-col gap-4 border-t border-white/15 mt-8 pt-5">
           <p
             id="featured-description"
-            className="text-solara-muted text-xs leading-relaxed max-w-lg"
+            className="text-white/70 text-sm leading-relaxed max-w-lg"
           >
             {milestone.info}
           </p>
@@ -126,15 +119,12 @@ export const FocusedCountdown = ({
             type="button"
             aria-expanded={timelineVisible}
             aria-controls="upcoming-timeline"
-            className="min-h-11 self-start text-solara-accent font-bold text-xs hover:cursor-pointer whitespace-nowrap hover:text-amber-300 transition sm:shrink-0 sm:self-auto"
+            className="min-h-11 self-start rounded-lg text-solara-accent font-bold text-xs hover:cursor-pointer whitespace-nowrap hover:text-amber-300 transition focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-solara-accent"
             onClick={() => onTimelineToggle()}
           >
             {timelineVisible ? "Hide" : "Show"} Upcoming{" "}
-            <span aria-hidden="true" className="min-[1100px]:hidden">
+            <span aria-hidden="true">
               {timelineVisible ? "↑" : "↓"}
-            </span>
-            <span aria-hidden="true" className="hidden min-[1100px]:inline">
-              →
             </span>
           </button>
         </div>

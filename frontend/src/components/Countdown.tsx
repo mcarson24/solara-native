@@ -12,14 +12,13 @@ export const CountdownRenderer = ({
   hours,
   minutes,
   seconds,
-  timelineVisible,
 }: CountdownRendererProps) => {
-  const numberClasses = `font-heading text-4xl ${timelineVisible ? "md:text-5xl" : "md:text-6xl"} font-bold tabular-nums`
+  const numberClasses = "font-heading text-3xl min-[380px]:text-4xl sm:text-5xl xl:text-6xl font-bold tabular-nums text-solara-accent"
 
   return (
     <div
       id="featured-countdown"
-      className="flex items-center gap-1 sm:gap-2 lg:gap-3 2xl:gap-5 mt-10"
+      className="flex items-center gap-2 sm:gap-4"
     >
       <div className="flex flex-col gap-1">
         <span className={numberClasses} data-unit="days">
@@ -45,7 +44,7 @@ export const CountdownRenderer = ({
 
       <div className="flex flex-col gap-1">
         <span
-          className={`font-heading text-4xl ${timelineVisible ? "md:text-5xl" : "md:text-6xl"} font-bold tabular-nums`}
+          className={numberClasses}
           data-unit="minutes"
         >
           {minutes}
@@ -59,7 +58,7 @@ export const CountdownRenderer = ({
 
       <div className="flex flex-col gap-1">
         <span
-          className={`font-heading text-4xl ${timelineVisible ? "md:text-5xl" : "md:text-6xl"} font-bold tabular-nums`}
+          className={numberClasses}
           data-unit="seconds"
         >
           {seconds}
