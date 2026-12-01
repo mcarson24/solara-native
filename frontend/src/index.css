@@ -1,0 +1,35 @@
+@import "tailwindcss";
+
+@theme {
+  /* Typography */
+  --font-sans: "DM Sans", sans-serif;
+  --font-heading: "Manrope", sans-serif;
+
+  /* Brand Colors */
+  --color-solara-bg: #101211;
+  --color-solara-surface: #191d1b;
+  --color-solara-hover: #222824;
+  --color-solara-border: #2c332e;
+  --color-solara-accent: #d6a85e;
+  --color-solara-muted: #929b94;
+}
+
+body {
+  margin: 0;
+  background-color: var(--color-solara-bg);
+  color: #fff;
+  font-family: var(--font-sans);
+}
+
+:root {
+  --lm-border-color: var(--color-solara-border);
+  --lm-main-color-deep: var(--color-solara-accent);
+}
+
+.lm-timeline-item {
+  color: var(--color-solara-muted);
+}
+
+.lm-timeline-data[data-align="right"] .lm-timeline-item[data-bullet]::before {
+  margin-right: -115px;
+}

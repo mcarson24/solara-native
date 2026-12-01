@@ -1,22 +1,57 @@
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { Header } from "./components/Header"
 import { FocusedCountdown } from "./components/FocusedCountdown"
 import { MilestoneList } from "./components/MilestoneList"
-import { type Milestone } from "./types/Milestone"
+import { type Milestone, MilestonesService } from "../bindings/changeme"
 import { CalendarArrowRight } from "lucide-react"
-// import milestoneData from "./data/milestones.json"
 import { Timeline } from "@calendarjs/react"
 import "@calendarjs/ce/dist/style.css"
 
 import "./index.css"
 
 export default () => {
-  const [milestones, setMilestones] = useState<Milestone[]>(milestoneData)
-  const [focusedMilestone, setfocusedMilestone] = useState(milestones[0])
+  const [milestones, setMilestones] = useState<Milestone[]>([])
+  const [focusedMilestone, setFocusedMilestone] = useState<Milestone | null>(
+    null,
+  )
   const [timelineVisible, setTimelineVisible] = useState(false)
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
+
+  useEffect(() => {
+    let active = true
+
+    const fetchMilestones = async () => {
+      try {
+        const milestones = (await MilestonesService.GetMilestones()) ?? []
+        if (!active) return
+
+        setMilestones(milestones)
+        setFocusedMilestone(
+          milestones
+            .filter(
+              (milestone) => new Date(milestone.date).getTime() > Date.now(),
+            )
+            .sort(
+              (a, b) => new Date(a.date).getTime() - new Date(b.date).getTime(),
+            )[0] ?? null,
+        )
+      } catch (error) {
+        if (!active) return
+        setError(error instanceof Error ? error.message : String(error))
+      } finally {
+        if (active) setLoading(false)
+      }
+    }
+
+    void fetchMilestones()
+    return () => {
+      active = false
+    }
+  }, [])
 
   const updateFocusMilestone = (milestone: Milestone) =>
-    setfocusedMilestone(milestone)
+    setFocusedMilestone(milestone)
 
   const upcomingMilestones = () => {
     return [...milestones]
@@ -62,43 +97,60 @@ export default () => {
           </p>
         </section>
 
-        <div
-          className={`grid grid-cols-1 gap-6 ${timelineVisible ? "min-[1100px]:grid-cols-[minmax(0,1fr)_20rem] xl:grid-cols-[minmax(0,1fr)_22rem]" : ""}`}
-        >
-          <div className="min-w-0">
-            <FocusedCountdown
-              milestone={focusedMilestone}
-              timelineVisible={timelineVisible}
-              onTimelineToggle={onTimelineToggle}
-            ></FocusedCountdown>
-          </div>
-          {timelineVisible && (
-            <aside
-              id="upcoming-timeline"
-              aria-labelledby="upcoming-timeline-title"
-              className="min-w-0 rounded-2xl border border-solara-border bg-solara-surface p-4 sm:p-6 min-[1100px]:border-0 min-[1100px]:bg-transparent min-[1100px]:p-0 min-[1100px]:px-2"
+        {loading ? (
+          <p role="status" className="text-solara-muted">
+            Loading milestones…
+          </p>
+        ) : error !== null ? (
+          <p role="alert" className="text-solara-accent">
+            Unable to load milestones: {error}
+          </p>
+        ) : focusedMilestone ? (
+          <>
+            <div
+              className={`grid grid-cols-1 gap-6 ${timelineVisible ? "min-[1100px]:grid-cols-[minmax(0,1fr)_20rem] xl:grid-cols-[minmax(0,1fr)_22rem]" : ""}`}
             >
-              <h2
-                id="upcoming-timeline-title"
-                className="flex items-center gap-2 font-heading font-bold text-lg sm:text-xl text-solara-accent min-[1100px]:justify-end"
-              >
-                <CalendarArrowRight className="h-5 w-5 shrink-0" />
-                <span>Upcoming milestones</span>
-              </h2>
-              <Timeline
-                data={upcomingMilestones().slice(0, 5)}
-                format="MMMM DD"
-                align="right"
-              />
-            </aside>
-          )}
-        </div>
-        <MilestoneList
-          milestones={orderedMilestones()}
-          onTogglePinned={togglePinned}
-          onUpdateFocusMilestone={updateFocusMilestone}
-          focusedMilestoneId={focusedMilestone.id}
-        />
+              <div className="min-w-0">
+                <FocusedCountdown
+                  key={focusedMilestone.id}
+                  milestone={focusedMilestone}
+                  timelineVisible={timelineVisible}
+                  onTimelineToggle={onTimelineToggle}
+                />
+              </div>
+              {timelineVisible && (
+                <aside
+                  id="upcoming-timeline"
+                  aria-labelledby="upcoming-timeline-title"
+                  className="min-w-0 rounded-2xl border border-solara-border bg-solara-surface p-4 sm:p-6 min-[1100px]:border-0 min-[1100px]:bg-transparent min-[1100px]:p-0 min-[1100px]:px-2"
+                >
+                  <h2
+                    id="upcoming-timeline-title"
+                    className="flex items-center gap-2 font-heading font-bold text-lg sm:text-xl text-solara-accent min-[1100px]:justify-end"
+                  >
+                    <CalendarArrowRight className="h-5 w-5 shrink-0" />
+                    <span>Upcoming milestones</span>
+                  </h2>
+                  <Timeline
+                    data={upcomingMilestones().slice(0, 5)}
+                    format="MMMM DD"
+                    align="right"
+                  />
+                </aside>
+              )}
+            </div>
+            <MilestoneList
+              milestones={orderedMilestones()}
+              onTogglePinned={togglePinned}
+              onUpdateFocusMilestone={updateFocusMilestone}
+              focusedMilestoneId={focusedMilestone.id}
+            />
+          </>
+        ) : (
+          <p role="status" className="text-solara-muted">
+            No upcoming milestones.
+          </p>
+        )}
 
         {/* <footer className="flex flex-col sm:flex-row justify-between gap-3 border-t border-solara-border mt-14 pt-6 text-solara-muted text-xs">
           <div className="flex items-center gap-3">
