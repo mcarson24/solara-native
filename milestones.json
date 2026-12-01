@@ -1,0 +1,126 @@
+[
+  {
+    "id": 1,
+    "title": "Earliest Sunset",
+    "date": "2026-12-07T16:34:00",
+    "info": "The earliest sunset of the year. After this, evenings slowly begin getting brighter.",
+    "image": "earliest-sunset.jpg",
+    "icon": "Sunset",
+    "pinned": true
+  },
+  {
+    "id": 2,
+    "title": "Halfway point.",
+    "date": "2027-02-03T12:00:00",
+    "info": "The halfway point of winter. Spring is on the horizon.",
+    "image": "groundhog.jpg",
+    "icon": "Heart",
+    "pinned": false
+  },
+  {
+    "id": 3,
+    "title": "Winter Solstice",
+    "date": "2026-12-21 15:51:00",
+    "info": "The shortest day and longest night of the year, marking the start of astronomical winter.",
+    "image": "winter.jpg",
+    "icon": "ThermometerSnowflake",
+    "pinned": false
+  },
+  {
+    "id": 4,
+    "title": "Vernal Equinox",
+    "date": "2027-03-20 15:25:00",
+    "info": "Day and night are nearly equal in length, marking the start of astronomical spring.",
+    "image": "spring.jpg",
+    "icon": "Sprout",
+    "pinned": true
+  },
+  {
+    "id": 5,
+    "title": "Sunset after 5PM",
+    "icon": "Sunset",
+    "date": "2027-01-17 17:00:00",
+    "info": "The sun sets after 5PM for the first time since the darker months began.",
+    "pinned": false
+  },
+  {
+    "id": 6,
+    "title": "More than 10 hours of daylight",
+    "icon": "Sun",
+    "date": "2027-01-28 17:13:00",
+    "info": "There are now more than ten hours between sunrise and sunset.",
+    "pinned": false
+  },
+  {
+    "id": 7,
+    "title": "Sunset after 5:15PM",
+    "icon": "Sunset",
+    "date": "2027-01-30 17:15:00",
+    "info": "The sun sets after 5:15PM, bringing a little more evening light.",
+    "pinned": false
+  },
+  {
+    "id": 8,
+    "title": "Sunrise before 7AM",
+    "icon": "Sunrise",
+    "date": "2027-02-10 06:59:00",
+    "info": "The sun rises before 7AM for the first time in a while.",
+    "pinned": false
+  },
+  {
+    "id": 9,
+    "title": "Sunset after 5:30PM",
+    "icon": "Sunset",
+    "date": "2027-02-11 17:30:00",
+    "info": "Evening daylight stretches past 5:30PM.",
+    "pinned": false
+  },
+  {
+    "id": 10,
+    "title": "More than 11 hours of daylight",
+    "icon": "Sun",
+    "date": "2027-02-23 17:44:00",
+    "info": "The day now has more than eleven hours of daylight.",
+    "pinned": false
+  },
+  {
+    "id": 11,
+    "title": "Sunset after 5:45PM",
+    "icon": "Sunset",
+    "date": "2027-02-24 17:45:00",
+    "info": "The sun now sets after 5:45PM, extending the evening light.",
+    "pinned": false
+  },
+  {
+    "id": 12,
+    "title": "Sunrise before 6:30AM",
+    "icon": "Sunrise",
+    "date": "2027-03-03 06:30:00",
+    "info": "The sun rises before 6:30AM, bringing earlier morning light.",
+    "pinned": false
+  },
+  {
+    "id": 13,
+    "title": "Sunset after 6PM",
+    "icon": "Sunset",
+    "date": "2027-03-09 18:00:00",
+    "info": "The sun sets after 6PM, making the evenings noticeably brighter.",
+    "pinned": false
+  },
+  {
+    "id": 14,
+    "title": "Beginning of Daylight Savings Time",
+    "date": "2027-03-14 02:00:00",
+    "icon": "RotateCwClock",
+    "info": "Clocks move forward one hour as daylight saving time begins.",
+    "pinned": false
+  },
+  {
+    "id": 15,
+    "title": "Autumnal Equinox",
+    "date": "2026-09-22 20:05:00",
+    "icon": "Leaf",
+    "info": "ay and night are nearly equal in length, marking the start of astronomical autumn.",
+    "pinned": false
+  }
+]
