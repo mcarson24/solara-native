@@ -17,7 +17,7 @@
 body {
   margin: 0;
   background-color: var(--color-solara-bg);
-  color: #fff;
+  color: var(--color-solara-foreground);
   font-family: var(--font-sans);
 }
 

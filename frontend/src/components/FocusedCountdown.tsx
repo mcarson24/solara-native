@@ -48,9 +48,10 @@ export const FocusedCountdown = ({
   }
 
   const Icon = MilestoneIcon({ icon: milestone.icon })
-  const image = milestoneImages[`../assets/milestones/${milestone.image}`]
-    ?? milestoneImages["../assets/milestones/default.jpg"]
-    ?? "/bg-desktop.jpg"
+  const image =
+    milestoneImages[`../assets/milestones/${milestone.image}`] ??
+    milestoneImages["../assets/milestones/default.jpg"] ??
+    "/bg-desktop.jpg"
 
   return (
     <section
@@ -123,9 +124,7 @@ export const FocusedCountdown = ({
             onClick={() => onTimelineToggle()}
           >
             {timelineVisible ? "Hide" : "Show"} Upcoming{" "}
-            <span aria-hidden="true">
-              {timelineVisible ? "↑" : "↓"}
-            </span>
+            <span aria-hidden="true">{timelineVisible ? "↑" : "↓"}</span>
           </button>
         </div>
       </div>
