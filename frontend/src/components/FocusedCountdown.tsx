@@ -12,15 +12,9 @@ const milestoneImages = import.meta.glob<string>("../assets/milestones/*.jpg", {
 
 type FocusedCountdownProps = {
   milestone: Milestone
-  timelineVisible: boolean
-  onTimelineToggle: () => void
 }
 
-export const FocusedCountdown = ({
-  milestone,
-  timelineVisible,
-  onTimelineToggle,
-}: FocusedCountdownProps) => {
+export const FocusedCountdown = ({ milestone }: FocusedCountdownProps) => {
   const renderer = ({
     days,
     hours,
@@ -35,13 +29,15 @@ export const FocusedCountdown = ({
           hours={hours}
           minutes={minutes}
           seconds={seconds}
-          timelineVisible={timelineVisible}
         />
       )
     }
 
     return (
-      <p role="status" className="font-heading text-lg font-bold text-solara-accent">
+      <p
+        role="status"
+        className="font-heading text-lg font-bold text-solara-accent"
+      >
         Milestone reached.
       </p>
     )
@@ -121,17 +117,6 @@ export const FocusedCountdown = ({
           >
             {milestone.info}
           </p>
-
-          <button
-            type="button"
-            aria-expanded={timelineVisible}
-            aria-controls="upcoming-timeline"
-            className="min-h-11 self-start rounded-lg text-solara-accent font-bold text-xs hover:cursor-pointer whitespace-nowrap hover:text-amber-300 transition focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-solara-accent"
-            onClick={() => onTimelineToggle()}
-          >
-            {timelineVisible ? "Hide" : "Show"} Upcoming{" "}
-            <span aria-hidden="true">{timelineVisible ? "↑" : "↓"}</span>
-          </button>
         </div>
       </div>
     </section>

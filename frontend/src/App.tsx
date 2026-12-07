@@ -1,19 +1,14 @@
 import { useAppearance } from "./hooks/useThemeToggle"
-import { useState } from "react"
 import { Header } from "./components/Header"
 import { WinterProgress } from "./components/WinterProgress"
 import { FocusedCountdown } from "./components/FocusedCountdown"
 import { MilestoneList } from "./components/MilestoneList"
-import { CalendarArrowRight } from "lucide-react"
-import { Timeline } from "@calendarjs/react"
 import { useMilestones } from "./hooks/UseMilestones"
-import "@calendarjs/ce/dist/style.css"
 
 export default () => {
   const {
     milestones,
     focusedMilestone,
-    upcomingMilestones,
     orderedMilestones,
     focusMilestone,
     togglePinned,
@@ -22,9 +17,9 @@ export default () => {
     pinError,
   } = useMilestones()
   const { error: appearanceError } = useAppearance()
-  const [timelineVisible, setTimelineVisible] = useState(false)
+  // const [timelineVisible, setTimelineVisible] = useState(false)
 
-  const onTimelineToggle = () => setTimelineVisible((visible) => !visible)
+  // const onTimelineToggle = () => setTimelineVisible((visible) => !visible)
 
   return (
     <div className="min-h-screen min-[1000px]:h-dvh min-[1000px]:overflow-hidden">
@@ -67,30 +62,8 @@ export default () => {
                   <FocusedCountdown
                     key={focusedMilestone.id}
                     milestone={focusedMilestone}
-                    timelineVisible={timelineVisible}
-                    onTimelineToggle={onTimelineToggle}
                   />
                 </div>
-                {timelineVisible && (
-                  <aside
-                    id="upcoming-timeline"
-                    aria-labelledby="upcoming-timeline-title"
-                    className="min-w-0 rounded-2xl border border-solara-border bg-solara-surface p-5 sm:p-7"
-                  >
-                    <h2
-                      id="upcoming-timeline-title"
-                      className="flex items-center gap-2 font-heading font-bold text-lg sm:text-xl text-solara-accent"
-                    >
-                      <CalendarArrowRight className="h-5 w-5 shrink-0" />
-                      <span>Upcoming milestones</span>
-                    </h2>
-                    <Timeline
-                      data={upcomingMilestones.slice(0, 5)}
-                      format="MMMM DD"
-                      align="right"
-                    />
-                  </aside>
-                )}
               </div>
             </>
           ) : (
@@ -105,16 +78,14 @@ export default () => {
             />
           )}
         </div>
-        {!loading &&
-          error == null &&
-          focusedMilestone && (
-            <MilestoneList
-              milestones={orderedMilestones}
-              onTogglePinned={togglePinned}
-              onUpdateFocusMilestone={focusMilestone}
-              focusedMilestoneId={focusedMilestone.id}
-            />
-          )}
+        {!loading && error == null && focusedMilestone && (
+          <MilestoneList
+            milestones={orderedMilestones}
+            onTogglePinned={togglePinned}
+            onUpdateFocusMilestone={focusMilestone}
+            focusedMilestoneId={focusedMilestone.id}
+          />
+        )}
       </main>
     </div>
   )

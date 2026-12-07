@@ -4,7 +4,6 @@ export type CountdownRendererProps = {
   minutes: number
   seconds: number
   completed?: boolean
-  timelineVisible: boolean
 }
 
 export const CountdownRenderer = ({

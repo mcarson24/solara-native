@@ -31,7 +31,9 @@ const initialMilestones = async (): Promise<Milestone[]> => {
 
 export const useMilestones = () => {
   const [milestones, setMilestones] = useState<Milestone[]>([])
-  const [focusedMilestone, setFocusedMilestone] = useState<Milestone | null>(null)
+  const [focusedMilestone, setFocusedMilestone] = useState<Milestone | null>(
+    null,
+  )
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [pinError, setPinError] = useState<string | null>(null)
@@ -48,7 +50,9 @@ export const useMilestones = () => {
         setMilestones(milestones)
         setFocusedMilestone(
           milestones
-            .filter((milestone) => new Date(milestone.date).getTime() > Date.now())
+            .filter(
+              (milestone) => new Date(milestone.date).getTime() > Date.now(),
+            )
             .sort(
               (a, b) => new Date(a.date).getTime() - new Date(b.date).getTime(),
             )[0] ?? null,
