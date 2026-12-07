@@ -19,13 +19,9 @@ export const MilestoneList = ({
   focusedMilestoneId,
 }: MilestoneListProps) => {
   const [page, setPage] = useState(0)
-  const [orderBy, setOrderBy] = useState<"date" | "name">("date")
+  // const [orderBy, setOrderBy] = useState<"date">("date")
   const orderedMilestones = [...milestones].sort(
-    (a, b) =>
-      Number(b.pinned) - Number(a.pinned) ||
-      (orderBy === "name"
-        ? a.title.localeCompare(b.title)
-        : new Date(a.date).getTime() - new Date(b.date).getTime()),
+    (a, b) => Number(b.pinned) - Number(a.pinned),
   )
   const pageCount = Math.max(1, Math.ceil(milestones.length / PAGE_SIZE))
   const currentPage = Math.min(page, pageCount - 1)
@@ -53,22 +49,22 @@ export const MilestoneList = ({
             {milestones.length}
           </span>
         </h2>
-        <select
+        {/* <select
           className="max-w-22.5 rounded p-0.75 text-[11px] text-solara-muted"
           aria-label="Sort milestones"
           value={orderBy}
           onChange={(event) => {
-            setOrderBy(event.target.value as "date" | "name")
+            setOrderBy(event.target.value as "date")
             setPage(0)
           }}
         >
-          <option className="bg-solara-surface text-solara-foreground" value="date">
+          <option
+            className="bg-solara-surface text-solara-foreground"
+            value="date"
+          >
             Date
           </option>
-          <option className="bg-solara-surface text-solara-foreground" value="name">
-            Name
-          </option>
-        </select>
+        </select> */}
       </div>
 
       <div className="min-h-0 px-2.5 pt-0.5 pb-3 min-[1000px]:flex-1 min-[1000px]:overflow-y-auto min-[1000px]:overscroll-contain [scrollbar-width:thin] [scrollbar-color:var(--color-solara-border)_transparent]">

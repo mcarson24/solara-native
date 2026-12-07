@@ -17,9 +17,6 @@ export default () => {
     pinError,
   } = useMilestones()
   const { error: appearanceError } = useAppearance()
-  // const [timelineVisible, setTimelineVisible] = useState(false)
-
-  // const onTimelineToggle = () => setTimelineVisible((visible) => !visible)
 
   return (
     <div className="min-h-screen min-[1000px]:h-dvh min-[1000px]:overflow-hidden">
