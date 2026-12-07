@@ -1,3 +1,4 @@
+import { useAppearance } from "./hooks/useThemeToggle"
 import { useEffect, useState } from "react"
 import { Header } from "./components/Header"
 import { FocusedCountdown } from "./components/FocusedCountdown"
@@ -7,9 +8,8 @@ import { CalendarArrowRight } from "lucide-react"
 import { Timeline } from "@calendarjs/react"
 import "@calendarjs/ce/dist/style.css"
 
-import "./index.css"
-
 export default () => {
+  const { error: appearanceError } = useAppearance()
   const [milestones, setMilestones] = useState<Milestone[]>([])
   const [focusedMilestone, setFocusedMilestone] = useState<Milestone | null>(
     null,
@@ -86,28 +86,29 @@ export default () => {
       <main className="flex flex-col min-[1000px]:grid min-[1000px]:h-dvh min-[1000px]:grid-cols-[272px_minmax(0,1fr)]">
         <div className="min-w-0 px-5 py-8 sm:px-9 min-[1000px]:col-start-2 min-[1000px]:row-start-1 min-[1000px]:overflow-y-auto min-[1000px]:px-10 min-[1000px]:py-12 xl:px-14">
           <section className="mb-9 max-w-5xl mx-auto">
-            <p className="text-solara-accent text-xs font-bold tracking-[2px] uppercase mb-3">
-              A LITTLE CLOSER TO SPRING
-            </p>
-
             <h1 className="font-heading text-3xl md:text-5xl font-bold tracking-tight leading-tight">
               Brighter days are
               <span className="text-solara-accent"> ahead.</span>
             </h1>
-
-            <p className="text-solara-muted mt-3 text-sm md:text-base">
-              Keep track of the little milestones that make winter easier.
-            </p>
           </section>
 
           {loading ? (
             <p role="status" className="text-solara-muted">
               Loading milestones…
             </p>
-          ) : error !== null ? (
-            <p role="alert" className="text-solara-accent">
-              Unable to load milestones: {error}
-            </p>
+          ) : error !== null && appearanceError !== null ? (
+            <div>
+              {error && (
+                <p role="alert" className="text-solara-accent">
+                  Unable to load milestones: {error}
+                </p>
+              )}
+              {appearanceError && (
+                <p role="alert" className="mb-4 text-sm text-solara-accent">
+                  Unable to load appearance: {appearanceError}
+                </p>
+              )}
+            </div>
           ) : focusedMilestone ? (
             <>
               <div className="grid grid-cols-1 gap-6 max-w-5xl mx-auto">
@@ -146,19 +147,18 @@ export default () => {
               No upcoming milestones.
             </p>
           )}
-
-          <p className="mt-8 text-center text-xs tracking-wide text-solara-muted">
-            A little more light. A little closer to spring.
-          </p>
         </div>
-        {!loading && error === null && focusedMilestone && (
-          <MilestoneList
-            milestones={orderedMilestones()}
-            onTogglePinned={togglePinned}
-            onUpdateFocusMilestone={updateFocusMilestone}
-            focusedMilestoneId={focusedMilestone.id}
-          />
-        )}
+        {!loading &&
+          error == null &&
+          appearanceError == null &&
+          focusedMilestone && (
+            <MilestoneList
+              milestones={orderedMilestones()}
+              onTogglePinned={togglePinned}
+              onUpdateFocusMilestone={updateFocusMilestone}
+              focusedMilestoneId={focusedMilestone.id}
+            />
+          )}
       </main>
     </div>
   )

@@ -1,5 +1,5 @@
 import { useState } from "react"
-import { ChevronLeft, ChevronRight, Sun, Sparkles } from "lucide-react"
+import { ChevronLeft, ChevronRight, Sun } from "lucide-react"
 import { MilestoneCard } from "./MilestoneCard"
 import { type Milestone } from "../../bindings/changeme"
 
@@ -20,11 +20,12 @@ export const MilestoneList = ({
 }: MilestoneListProps) => {
   const [page, setPage] = useState(0)
   const [orderBy, setOrderBy] = useState<"date" | "name">("date")
-  const orderedMilestones = [...milestones].sort((a, b) =>
-    Number(b.pinned) - Number(a.pinned)
-    || (orderBy === "name"
-      ? a.title.localeCompare(b.title)
-      : new Date(a.date).getTime() - new Date(b.date).getTime()),
+  const orderedMilestones = [...milestones].sort(
+    (a, b) =>
+      Number(b.pinned) - Number(a.pinned) ||
+      (orderBy === "name"
+        ? a.title.localeCompare(b.title)
+        : new Date(a.date).getTime() - new Date(b.date).getTime()),
   )
   const pageCount = Math.max(1, Math.ceil(milestones.length / PAGE_SIZE))
   const currentPage = Math.min(page, pageCount - 1)
@@ -38,17 +39,19 @@ export const MilestoneList = ({
         <span className="inline-flex size-8.75 items-center justify-center text-solara-accent">
           <Sun size={28} strokeWidth={1.5} />
         </span>
-        <div>
-          <h2 className="text-[17px] font-[650] tracking-[-0.6px]">
-            Solara<span className="text-solara-accent">.</span>
-          </h2>
-          <p className="mt-0.5 text-[11px] text-solara-muted">A little closer to spring</p>
-        </div>
+        <h2 className="text-2xl font-[650] tracking-[-0.6px]">
+          Solara<span className="text-solara-accent">.</span>
+        </h2>
       </header>
       <div className="flex items-center justify-between gap-2 px-4.75 pb-2.5">
-        <h2 id="milestones-heading" className="text-[11px] font-semibold tracking-[0.08em] text-solara-muted uppercase">
+        <h2
+          id="milestones-heading"
+          className="text-[11px] font-semibold tracking-[0.08em] text-solara-muted uppercase"
+        >
           Milestones{" "}
-          <span className="ml-1.25 text-[10px] tabular-nums">{milestones.length}</span>
+          <span className="ml-1.25 text-[10px] tabular-nums">
+            {milestones.length}
+          </span>
         </h2>
         <select
           className="max-w-22.5 rounded p-0.75 text-[11px] text-solara-muted"
@@ -59,8 +62,12 @@ export const MilestoneList = ({
             setPage(0)
           }}
         >
-          <option className="bg-solara-surface text-white" value="date">Date</option>
-          <option className="bg-solara-surface text-white" value="name">Name</option>
+          <option className="bg-solara-surface text-white" value="date">
+            Date
+          </option>
+          <option className="bg-solara-surface text-white" value="name">
+            Name
+          </option>
         </select>
       </div>
 
@@ -82,7 +89,9 @@ export const MilestoneList = ({
                     ? "before:bottom-[calc(100%-38px)] min-[1000px]:before:bottom-0"
                     : "before:bottom-0"
               } ${
-                Math.floor(index / PAGE_SIZE) === currentPage ? "" : "hidden min-[1000px]:block"
+                Math.floor(index / PAGE_SIZE) === currentPage
+                  ? ""
+                  : "hidden min-[1000px]:block"
               }`}
             >
               <MilestoneCard
@@ -96,7 +105,10 @@ export const MilestoneList = ({
         </ul>
       </div>
 
-      <nav aria-label="Milestone pages" className="flex items-center justify-between gap-4 border-t border-solara-border px-5 py-4 sm:px-9 min-[1000px]:hidden">
+      <nav
+        aria-label="Milestone pages"
+        className="flex items-center justify-between gap-4 border-t border-solara-border px-5 py-4 sm:px-9 min-[1000px]:hidden"
+      >
         <button
           type="button"
           aria-label="Previous milestone page"
@@ -107,7 +119,11 @@ export const MilestoneList = ({
         >
           <ChevronLeft className="h-4 w-4" /> Previous
         </button>
-        <span role="status" aria-live="polite" className="text-xs text-solara-muted">
+        <span
+          role="status"
+          aria-live="polite"
+          className="text-xs text-solara-muted"
+        >
           Page {currentPage + 1} of {pageCount}
         </span>
         <button
@@ -121,9 +137,6 @@ export const MilestoneList = ({
           Next <ChevronRight className="h-4 w-4" />
         </button>
       </nav>
-      <footer className="hidden items-center gap-1.75 border-t border-solara-border px-5 py-3.5 text-[10px] text-solara-muted min-[1000px]:flex">
-        <Sparkles size={13} /> Brighter days ahead
-      </footer>
     </aside>
   )
 }

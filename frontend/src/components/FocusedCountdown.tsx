@@ -85,7 +85,7 @@ export const FocusedCountdown = ({
 
             <h2
               id="featured-title"
-              className="font-heading text-3xl sm:text-4xl font-bold mt-4 tracking-tight"
+              className="font-heading text-3xl sm:text-4xl text-white font-bold mt-4 tracking-tight"
             >
               {milestone.title}
             </h2>

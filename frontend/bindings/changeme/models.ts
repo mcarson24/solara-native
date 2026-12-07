@@ -10,3 +10,7 @@ export interface Milestone {
     "icon": string;
     "pinned": boolean;
 }
+
+export interface Settings {
+    "appearance": string;
+}

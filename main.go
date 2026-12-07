@@ -22,13 +22,17 @@ func init() {
 	// This is not required, but the binding generator will pick up registered events
 	// and provide a strongly typed JS/TS API for them.
 	application.RegisterEvent[string]("time")
+	application.RegisterEvent[Settings]("settings:changed")
 }
 
 // main function serves as the application's entry point. It initializes the application, creates a window,
 // and starts a goroutine that emits a time-based event every second. It subsequently runs the application and
 // logs any error that might occur.
 func main() {
-
+	settingsService, err := NewSettingsService()
+	if err != nil {
+		log.Fatal(err)
+	}
 	// Create a new Wails application by providing the necessary options.
 	// Variables 'Name' and 'Description' are for application metadata.
 	// 'Assets' configures the asset server with the 'FS' variable pointing to the frontend files.
@@ -39,6 +43,7 @@ func main() {
 		Description: "Tracking milestones to make winter a little easier",
 		Services: []application.Service{
 			application.NewService(&MilestonesService{}),
+			application.NewService(settingsService),
 		},
 		Assets: application.AssetOptions{
 			Handler: application.AssetFileServerFS(assets),
@@ -48,13 +53,61 @@ func main() {
 		},
 	})
 
+	// Create settings window
+	openSettings := func() {
+		if window, exists := app.Window.GetByName("settings"); exists {
+			if window.IsMinimised() {
+				window.UnMinimise()
+			}
+			window.Show()
+			window.Focus()
+			return
+		}
+		app.Window.NewWithOptions(application.WebviewWindowOptions{
+			Name:				"settings",
+			Title:				"Settings",
+			Height:				480,
+			Width:				300,
+			DisableResize: 		true,
+			URL:				"/#/settings",
+		})
+	}
+
+	menu := application.NewMenu()
+
+	appMenu := menu.AddSubmenu("Solara")
+	appMenu.AddRole(application.About)
+	appMenu.AddSeparator()
+
+	appMenu.Add("Settings...").
+		SetAccelerator("CmdOrCtrl+,").
+		OnClick(func(_ *application.Context) {
+			openSettings()
+		})
+
+	appMenu.AddSeparator()
+	appMenu.AddRole(application.ServicesMenu)
+	appMenu.AddSeparator()
+	appMenu.AddRole(application.Hide)
+	appMenu.AddRole(application.HideOthers)
+	appMenu.AddRole(application.UnHide)
+	appMenu.AddSeparator()
+	appMenu.AddRole(application.Quit)
+
+	menu.AddRole(application.FileMenu)
+	menu.AddRole(application.EditMenu)
+	menu.AddRole(application.ViewMenu)
+	menu.AddRole(application.WindowMenu)
+
+	app.Menu.Set(menu)
+
 	// Create a new window with the necessary options.
 	// 'Title' is the title of the window.
 	// 'Mac' options tailor the window when running on macOS.
 	// 'BackgroundColour' is the background colour of the window.
 	// 'URL' is the URL that will be loaded into the webview.
 	app.Window.NewWithOptions(application.WebviewWindowOptions{
-		Title: "Window 1",
+		Title: "Solara",
 		// Window sized to the golden ratio (1000 / 618 ≈ 1.618).
 		Width:  1000,
 		Height: 618,
@@ -78,7 +131,7 @@ func main() {
 	}()
 
 	// Run the application. This blocks until the application has been exited.
-	err := app.Run()
+	err = app.Run()
 
 	// If an error occurred while running the application, log it and exit.
 	if err != nil {

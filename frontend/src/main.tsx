@@ -1,9 +1,14 @@
-import React from 'react'
-import ReactDOM from 'react-dom/client'
-import App from './App'
+import React from "react"
+import ReactDOM from "react-dom/client"
+import App from "./App"
+import { Settings } from "./components/Settings"
 
-ReactDOM.createRoot(document.getElementById('root') as HTMLElement).render(
+import "./index.css"
+
+const isSettingsWindow = window.location.hash === "#/settings"
+
+ReactDOM.createRoot(document.getElementById("root") as HTMLElement).render(
   <React.StrictMode>
-    <App />
+    {isSettingsWindow ? <Settings /> : <App />}
   </React.StrictMode>,
 )

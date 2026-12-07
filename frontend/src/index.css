@@ -5,13 +5,32 @@
   --font-sans: "DM Sans", sans-serif;
   --font-heading: "Manrope", sans-serif;
 
-  /* Brand Colors */
+  /* Brand Colors - light defaults */
+  --color-solara-bg: #f7f4ef;
+  --color-solara-surface: #ffffff;
+  --color-solara-hover: #efeae1;
+  --color-solara-border: #ddd6cb;
+  --color-solara-accent: #b8832a;
+  --color-solara-muted: #6e6961;
+  --color-solara-foreground: #1e293b;
+  --color-solara-featured: #efeae1;
+  --color-solara-icon-bg: #efe5d2;
+  --color-solara-icon-fg: #8a6220;
+}
+
+.dark {
+  color-scheme: dark;
+
   --color-solara-bg: #101211;
   --color-solara-surface: #191d1b;
   --color-solara-hover: #222824;
   --color-solara-border: #2c332e;
   --color-solara-accent: #d6a85e;
   --color-solara-muted: #929b94;
+  --color-solara-foreground: #f3f4f6;
+  --color-solara-featured: #20231f;
+  --color-solara-icon-bg: #293b2e;
+  --color-solara-icon-fg: #d6a85e;
 }
 
 body {
