@@ -66,8 +66,8 @@ func main() {
 		app.Window.NewWithOptions(application.WebviewWindowOptions{
 			Name:				"settings",
 			Title:				"Settings",
-			Height:				480,
-			Width:				300,
+			Height:				180,
+			Width:				400,
 			DisableResize: 		true,
 			URL:				"/#/settings",
 		})
@@ -108,9 +108,9 @@ func main() {
 	// 'URL' is the URL that will be loaded into the webview.
 	app.Window.NewWithOptions(application.WebviewWindowOptions{
 		Title: "Solara",
-		// Window sized to the golden ratio (1000 / 618 ≈ 1.618).
-		Width:  1000,
-		Height: 618,
+		// Window sized to the golden ratio (1300 / 800 ≈ 1.618).
+		Width:  1300,
+		Height: 800,
 		Mac: application.MacWindow{
 			InvisibleTitleBarHeight: 50,
 			Backdrop:                application.MacBackdropTranslucent,
