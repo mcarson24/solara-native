@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from "react"
 import { ChevronLeft, ChevronRight, Sun } from "lucide-react"
 import { MilestoneCard } from "./MilestoneCard"
 import { type Milestone } from "../../bindings/changeme"
-import { useMilestones } from "../hooks/UseMilestones"
 
 type MilestoneListProps = {
   milestones: Milestone[]
@@ -28,9 +27,7 @@ export const MilestoneList = ({
   const nextMilestoneRef = useRef<HTMLLIElement>(null)
 
   const nextMilestone = [...milestones]
-    .filter((milestone) => {
-      new Date(milestone.date).getTime() > Date.now()
-    })
+    .filter((milestone) => new Date(milestone.date).getTime() > Date.now())
     .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime())[0]
 
   useEffect(() => {
