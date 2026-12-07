@@ -54,6 +54,11 @@ function createHookRuntime() {
   return {
     react: {
       ...React,
+      useRef(initial) {
+        const index = cursor++
+        if (!(index in states)) states[index] = { current: initial }
+        return states[index]
+      },
       useState(initial) {
         const index = cursor++
         if (!(index in states)) {

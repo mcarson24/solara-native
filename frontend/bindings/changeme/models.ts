@@ -14,4 +14,5 @@ export interface Milestone {
 
 export interface Settings {
     "appearance": string;
+    "pinnedMilestoneIds": number[] | null;
 }

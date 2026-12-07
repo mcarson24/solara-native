@@ -1,5 +1,9 @@
-import { useEffect, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { GetMilestones } from "../../bindings/changeme/milestonesservice"
+import {
+  GetSettings,
+  SetPinnedMilestoneIDs,
+} from "../../bindings/changeme/settingsservice"
 import { type Milestone } from "../../bindings/changeme"
 
 const PINNED_MILESTONES_KEY = "solara:pinned-milestones"
@@ -20,13 +24,28 @@ const readPinnedMilestoneIds = (): number[] => {
   }
 }
 
-const initialMilestones = async (): Promise<Milestone[]> => {
-  const pinnedIds = new Set(readPinnedMilestoneIds())
-  const milestoneData = await GetMilestones()
-  return (milestoneData ?? []).map((milestone) => ({
-    ...milestone,
-    pinned: pinnedIds.has(milestone.id),
-  }))
+const initialMilestones = async () => {
+  const [milestoneData, settingsResult] = await Promise.all([
+    GetMilestones(),
+    GetSettings().then(
+      (settings) => ({ settings, error: null }),
+      (error: unknown) => ({
+        settings: null,
+        error: error instanceof Error ? error.message : String(error),
+      }),
+    ),
+  ])
+  const pinnedIds = new Set(
+    settingsResult.settings?.pinnedMilestoneIds ?? readPinnedMilestoneIds(),
+  )
+  return {
+    milestones: (milestoneData ?? []).map((milestone) => ({
+      ...milestone,
+      pinned: pinnedIds.has(milestone.id),
+    })),
+    pinsLoaded: settingsResult.settings !== null,
+    pinError: settingsResult.error,
+  }
 }
 
 export const useMilestones = () => {
@@ -38,16 +57,19 @@ export const useMilestones = () => {
   const [error, setError] = useState<string | null>(null)
   const [pinError, setPinError] = useState<string | null>(null)
   const [loaded, setLoaded] = useState(false)
+  const saveQueue = useRef<Promise<void>>(Promise.resolve())
 
   useEffect(() => {
     let active = true
 
     const loadMilestones = async () => {
       try {
-        const milestones = await initialMilestones()
+        const result = await initialMilestones()
         if (!active) return
 
+        const { milestones } = result
         setMilestones(milestones)
+        setPinError(result.pinError)
         setFocusedMilestone(
           milestones
             .filter(
@@ -57,7 +79,7 @@ export const useMilestones = () => {
               (a, b) => new Date(a.date).getTime() - new Date(b.date).getTime(),
             )[0] ?? null,
         )
-        setLoaded(true)
+        setLoaded(result.pinsLoaded)
       } catch (error) {
         if (!active) return
         setError(error instanceof Error ? error.message : String(error))
@@ -74,26 +96,38 @@ export const useMilestones = () => {
   }, [])
 
   useEffect(() => {
-    if (!loaded || typeof window === "undefined") return
+    if (!loaded) return
+    let active = true
 
     const pinnedIds = milestones
       .filter((milestone) => milestone.pinned)
       .map((milestone) => milestone.id)
 
-    try {
-      window.localStorage.setItem(
-        PINNED_MILESTONES_KEY,
-        JSON.stringify(pinnedIds),
-      )
-      setPinError(null)
-    } catch (error) {
-      setPinError(error instanceof Error ? error.message : String(error))
+    // Serialize writes so an older save cannot overwrite a newer pin selection.
+    saveQueue.current = saveQueue.current
+      .then(() => SetPinnedMilestoneIDs(pinnedIds))
+      .then(() => {
+        if (active) setPinError(null)
+        try {
+          window.localStorage.removeItem(PINNED_MILESTONES_KEY)
+        } catch {
+          // Settings are already saved; inaccessible legacy storage is harmless.
+        }
+      })
+      .catch((error: unknown) => {
+        if (active) {
+          setPinError(error instanceof Error ? error.message : String(error))
+        }
+      })
+
+    return () => {
+      active = false
     }
   }, [milestones, loaded])
 
   const now = new Date()
 
-  const milestonesByDate = milestones.sort(
+  const milestonesByDate = [...milestones].sort(
     (a, b) => new Date(a.date).getTime() - new Date(b.date).getTime(),
   )
 
