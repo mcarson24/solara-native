@@ -1,3 +1,4 @@
+import { useAppearance } from "./hooks/useThemeToggle"
 import { useEffect, useState } from "react"
 import { Header } from "./components/Header"
 import { FocusedCountdown } from "./components/FocusedCountdown"
@@ -10,6 +11,13 @@ import "@calendarjs/ce/dist/style.css"
 import "./index.css"
 
 export default () => {
+  const {
+    appearance,
+    loading: appearanceLoading,
+    saving: appearanceSaving,
+    error: appearanceError,
+    setAppearance,
+  } = useAppearance()
   const [milestones, setMilestones] = useState<Milestone[]>([])
   const [focusedMilestone, setFocusedMilestone] = useState<Milestone | null>(
     null,
@@ -99,6 +107,36 @@ export default () => {
               Keep track of the little milestones that make winter easier.
             </p>
           </section>
+
+          <div className="mb-6">
+            <label
+              htmlFor="appearance"
+              className="mr-3 text-sm text-solara-muted"
+            >
+              Appearance
+            </label>
+            <select
+              id="appearance"
+              value={appearance}
+              disabled={appearanceLoading || appearanceSaving}
+              onChange={(e) => {
+                const next = e.target.value
+                if (next === "light" || next === "dark" || next === "system") {
+                  void setAppearance(next)
+                }
+              }}
+              className="rounded-lg border border-solara-border bg-solara-surface px-3 py-2 text-solara-foreground"
+            >
+              <option value="system">System</option>
+              <option value="light">Light</option>
+              <option value="dark">Dark</option>
+            </select>
+            {appearanceError && (
+              <p role="alert" className="mt-2 text-sm text-solara-accent">
+                Unable to update theme: {appearanceError}
+              </p>
+            )}
+          </div>
 
           {loading ? (
             <p role="status" className="text-solara-muted">
