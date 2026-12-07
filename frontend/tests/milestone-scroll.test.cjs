@@ -92,6 +92,7 @@ test("completed icons are gold without focus; upcoming icons retain focus stylin
     [past, false, true],
     [nearest, false, false],
     [nearest, true, true],
+    [pinned, true, true],
   ]) {
     const card = MilestoneCard({
       milestone: { ...milestone, title: "Milestone" },
@@ -101,5 +102,16 @@ test("completed icons are gold without focus; upcoming icons retain focus stylin
     })
     const icon = card.props.children[0].props.children[0]
     assert.match(icon.props.className, gold ? /text-solara-accent/ : /text-solara-muted/)
+    const pinButton = card.props.children[1]
+    assert.match(pinButton.props.className, /top-1\/2/)
+    assert.match(pinButton.props.className, focused ? /\bright-7\b/ : /\bright-2\b/)
+    assert.match(pinButton.props.className, /-translate-y-1\/2/)
+    assert.match(card.props.children[0].props.className, focused ? /pr-16/ : /pr-9/)
+    assert.match(card.props.children[0].props.className, /gap-1\.5/)
+    if (focused) {
+      assert.match(pinButton.props.className, /opacity-0 group-hover\/row:opacity-100/)
+      const chevron = card.props.children[0].props.children[2]
+      assert.match(chevron.props.className, /absolute top-1\/2 right-2\.5/)
+    }
   }
 })
