@@ -42,7 +42,7 @@ function renderSidebar(milestones, desktop = true) {
     }
   }
   effects.forEach((effect) => effect())
-  return { container, targetId: milestones[targetIndex]?.id }
+  return { container, targetId: milestones[targetIndex]?.id, rows }
 }
 
 const past = { id: 1, date: "2000-01-01T12:00:00", pinned: true }
@@ -71,4 +71,35 @@ test("a list without upcoming milestones does not scroll", () => {
   const { container, targetId } = renderSidebar([past])
   assert.equal(targetId, undefined)
   assert.equal(container.scrollTop, 0)
+})
+
+test("completed timeline segments are gold while upcoming segments remain muted", () => {
+  const { rows } = renderSidebar([past, pinned, nearest])
+  assert.match(rows[0].props.className, /before:bg-solara-accent/)
+  assert.doesNotMatch(rows[0].props.className, /before:bg-solara-border/)
+  for (const row of rows.slice(1)) {
+    assert.match(row.props.className, /before:bg-solara-border/)
+    assert.doesNotMatch(row.props.className, /before:bg-solara-accent/)
+  }
+})
+
+test("completed icons are gold without focus; upcoming icons retain focus styling", () => {
+  const { MilestoneCard } = loadSource(
+    path.resolve(__dirname, "../src/components/MilestoneCard.tsx"),
+    { "./MilestoneIcon": { MilestoneIcon: () => () => null } },
+  )
+  for (const [milestone, focused, gold] of [
+    [past, false, true],
+    [nearest, false, false],
+    [nearest, true, true],
+  ]) {
+    const card = MilestoneCard({
+      milestone: { ...milestone, title: "Milestone" },
+      focusedMilestone: focused,
+      onTogglePinned() {},
+      onUpdateFocusMilestone() {},
+    })
+    const icon = card.props.children[0].props.children[0]
+    assert.match(icon.props.className, gold ? /text-solara-accent/ : /text-solara-muted/)
+  }
 })

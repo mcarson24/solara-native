@@ -19,9 +19,7 @@ export const MilestoneCard = ({
   const Icon = MilestoneIcon({ icon: milestone.icon })
   const PinIcon = milestone.pinned ? PinOff : Pin
 
-  const achieved = (): boolean => {
-    return new Date() > new Date(milestone.date)
-  }
+  const achieved = new Date(milestone.date).getTime() <= Date.now()
 
   return (
     <article
@@ -38,14 +36,14 @@ export const MilestoneCard = ({
         className="group flex min-h-19 w-full cursor-pointer items-center gap-2.75 rounded-[7px] border border-transparent px-2.5 py-3 text-left transition-colors duration-120 hover:bg-solara-hover aria-pressed:border-solara-border aria-pressed:bg-solara-surface aria-pressed:shadow-[0_1px_3px_#00000005] focus-visible:outline-2 focus-visible:outline-solara-accent"
       >
         <span
-          className={`relative z-20 grid h-9 w-8 shrink-0 place-items-center rounded-md bg-solara-hover ${focusedMilestone ? "text-solara-accent" : "text-solara-muted group-hover:bg-solara-bg"}`}
+          className={`relative z-20 grid h-9 w-8 shrink-0 place-items-center rounded-md bg-solara-hover ${focusedMilestone || achieved ? "text-solara-accent" : "text-solara-muted group-hover:bg-solara-bg"}`}
           aria-hidden="true"
         >
           <Icon className="h-4 w-4" />
         </span>
         <span className="min-w-0 flex-1">
           <span
-            className={`mb-1.25 block text-xs font-semibold wrap-anywhere ${achieved() ? "text-solara-muted" : ""}`}
+            className={`mb-1.25 block text-xs font-semibold wrap-anywhere ${achieved ? "text-solara-muted" : ""}`}
           >
             {milestone.title}
           </span>
