@@ -13,14 +13,12 @@ export const CountdownRenderer = ({
   minutes,
   seconds,
 }: CountdownRendererProps) => {
-  const numberClasses = "font-heading text-3xl min-[380px]:text-4xl sm:text-5xl xl:text-6xl font-bold tabular-nums text-solara-accent"
+  const numberClasses =
+    "font-heading text-3xl min-[380px]:text-4xl sm:text-5xl xl:text-6xl font-bold tabular-nums text-solara-accent"
 
   return (
-    <div
-      id="featured-countdown"
-      className="flex items-center gap-2 sm:gap-4"
-    >
-      <div className="flex flex-col gap-1">
+    <div id="featured-countdown" className="flex items-center gap-2 sm:gap-4">
+      <div className={`flex flex-col gap-1 ${days === 0 ? "hidden" : ""} `}>
         <span className={numberClasses} data-unit="days">
           {days}
         </span>
@@ -29,7 +27,11 @@ export const CountdownRenderer = ({
         </span>
       </div>
 
-      <span className="text-2xl text-gray-600 pb-4">:</span>
+      <span
+        className={`text-2xl text-gray-600 pb-4 ${days === 0 ? "hidden" : ""}`}
+      >
+        :
+      </span>
 
       <div className="flex flex-col gap-1">
         <span className={numberClasses} data-unit="hours">
@@ -43,10 +45,7 @@ export const CountdownRenderer = ({
       <span className="text-2xl text-gray-600 pb-4">:</span>
 
       <div className="flex flex-col gap-1">
-        <span
-          className={numberClasses}
-          data-unit="minutes"
-        >
+        <span className={numberClasses} data-unit="minutes">
           {minutes}
         </span>
         <span className="text-solara-muted text-[9px] tracking-[2px] font-bold">
@@ -57,10 +56,7 @@ export const CountdownRenderer = ({
       <span className="text-2xl text-gray-600 pb-4">:</span>
 
       <div className="flex flex-col gap-1">
-        <span
-          className={numberClasses}
-          data-unit="seconds"
-        >
+        <span className={numberClasses} data-unit="seconds">
           {seconds}
         </span>
         <span className="text-solara-muted text-[9px] tracking-[2px] font-bold">
