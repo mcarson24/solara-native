@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react"
 import { getWinterProgress } from "../utils/winterProgress"
 import { type Milestone } from "../../bindings/changeme"
+import moment from "moment"
 
 type WinterProgressProps = {
   milestones: Milestone[]
@@ -125,6 +126,10 @@ export const WinterProgress = ({
                         className={`pointer-events-none invisible absolute top-5 w-max max-w-48 rounded-md border border-solara-border bg-solara-surface px-2 py-1 text-center text-xs font-bold text-solara-accent group-hover:visible group-focus-visible:visible ${position < 15 ? "left-0" : position > 85 ? "right-0" : ""}`}
                       >
                         {milestone.title}
+                        <br />
+                        <span className="text-solara-muted">
+                          {moment(milestone.date).format("MMM. Do")}
+                        </span>
                       </span>
                     </button>
                   </li>

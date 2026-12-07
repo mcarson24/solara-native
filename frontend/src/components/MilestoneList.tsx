@@ -63,17 +63,16 @@ export const MilestoneList = ({
           Solara<span className="text-solara-accent">.</span>
         </h2>
       </header>
-      <div className="flex items-center justify-between gap-2 px-4.75 pb-2.5">
-        <h2
-          id="milestones-heading"
-          className="text-[11px] font-semibold tracking-[0.08em] text-solara-muted uppercase"
-        >
+      <div className="flex items-center justify-between gap-2 px-4.75 pb-2.5 text-solara-muted font-semibold tracking-[0.08em]">
+        <h2 id="milestones-heading" className="text-[11px] uppercase">
           Milestones{" "}
-          <span className="ml-1.25 text-[10px] tabular-nums">
-            {completedMilestones.length}/{milestones.length}{" "}
-            <span className="lowercase">complete</span>
-          </span>
         </h2>
+        <div className="text-[9px]">
+          <span className="ml-1.25 text-[9px] tabular-nums">
+            {completedMilestones.length}/{milestones.length}{" "}
+          </span>
+          complete
+        </div>
         {/* <select
           className="max-w-22.5 rounded p-0.75 text-[11px] text-solara-muted"
           aria-label="Sort milestones"
