@@ -92,11 +92,16 @@ export const useMilestones = () => {
   }, [milestones, loaded])
 
   const now = new Date()
-  const upcomingMilestones = milestones
-    .filter((milestone) => now < new Date(milestone.date))
-    .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime())
 
-  const orderedMilestones = [...upcomingMilestones].sort(
+  const milestonesByDate = milestones.sort(
+    (a, b) => new Date(a.date).getTime() - new Date(b.date).getTime(),
+  )
+
+  const upcomingMilestones = milestonesByDate.filter(
+    (milestone) => now < new Date(milestone.date),
+  )
+
+  const orderedMilestones = [...milestonesByDate].sort(
     (a, b) => Number(b.pinned) - Number(a.pinned),
   )
 

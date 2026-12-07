@@ -19,6 +19,10 @@ export const MilestoneCard = ({
   const Icon = MilestoneIcon({ icon: milestone.icon })
   const PinIcon = milestone.pinned ? PinOff : Pin
 
+  const achieved = (): boolean => {
+    return new Date() > new Date(milestone.date)
+  }
+
   return (
     <article
       className="event-card group/row relative mb-1"
@@ -40,7 +44,9 @@ export const MilestoneCard = ({
           <Icon className="h-4 w-4" />
         </span>
         <span className="min-w-0 flex-1">
-          <span className="mb-1.25 block text-xs font-semibold wrap-anywhere">
+          <span
+            className={`mb-1.25 block text-xs font-semibold wrap-anywhere ${achieved() ? "text-solara-muted" : ""}`}
+          >
             {milestone.title}
           </span>
           <span className="block text-[11px] font-medium text-solara-accent">
