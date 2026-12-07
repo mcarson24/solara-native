@@ -39,6 +39,12 @@ export const FocusedCountdown = ({
         />
       )
     }
+
+    return (
+      <p role="status" className="font-heading text-lg font-bold text-solara-accent">
+        Milestone reached.
+      </p>
+    )
   }
 
   const date = () => moment(milestone.date)

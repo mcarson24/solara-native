@@ -1,81 +1,30 @@
 import { useAppearance } from "./hooks/useThemeToggle"
-import { useEffect, useState } from "react"
+import { useState } from "react"
 import { Header } from "./components/Header"
+import { WinterProgress } from "./components/WinterProgress"
 import { FocusedCountdown } from "./components/FocusedCountdown"
 import { MilestoneList } from "./components/MilestoneList"
-import { type Milestone, MilestonesService } from "../bindings/changeme"
 import { CalendarArrowRight } from "lucide-react"
 import { Timeline } from "@calendarjs/react"
+import { useMilestones } from "./hooks/UseMilestones"
 import "@calendarjs/ce/dist/style.css"
 
 export default () => {
+  const {
+    milestones,
+    focusedMilestone,
+    upcomingMilestones,
+    orderedMilestones,
+    focusMilestone,
+    togglePinned,
+    loading,
+    error,
+    pinError,
+  } = useMilestones()
   const { error: appearanceError } = useAppearance()
-  const [milestones, setMilestones] = useState<Milestone[]>([])
-  const [focusedMilestone, setFocusedMilestone] = useState<Milestone | null>(
-    null,
-  )
   const [timelineVisible, setTimelineVisible] = useState(false)
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState<string | null>(null)
 
-  useEffect(() => {
-    let active = true
-
-    const fetchMilestones = async () => {
-      try {
-        const milestones = (await MilestonesService.GetMilestones()) ?? []
-        if (!active) return
-
-        setMilestones(milestones)
-        setFocusedMilestone(
-          milestones
-            .filter(
-              (milestone) => new Date(milestone.date).getTime() > Date.now(),
-            )
-            .sort(
-              (a, b) => new Date(a.date).getTime() - new Date(b.date).getTime(),
-            )[0] ?? null,
-        )
-      } catch (error) {
-        if (!active) return
-        setError(error instanceof Error ? error.message : String(error))
-      } finally {
-        if (active) setLoading(false)
-      }
-    }
-
-    void fetchMilestones()
-    return () => {
-      active = false
-    }
-  }, [])
-
-  const updateFocusMilestone = (milestone: Milestone) =>
-    setFocusedMilestone(milestone)
-
-  const upcomingMilestones = () => {
-    return [...milestones]
-      .filter((milestone) => new Date() < new Date(milestone.date)) // Remove milestones that have passed.
-      .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime()) // Order milestones by date (nearest to furthest away)
-  }
-
-  const orderedMilestones = () => {
-    return [...upcomingMilestones()].sort(
-      (a, b) => Number(b.pinned) - Number(a.pinned),
-    ) // Sort milestones by pinned status
-  }
-
-  const togglePinned = (id: number) => {
-    setMilestones((current) =>
-      current.map((milestone) =>
-        milestone.id === id
-          ? { ...milestone, pinned: !milestone.pinned }
-          : milestone,
-      ),
-    )
-  }
-
-  const onTimelineToggle = () => setTimelineVisible(!timelineVisible)
+  const onTimelineToggle = () => setTimelineVisible((visible) => !visible)
 
   return (
     <div className="min-h-screen min-[1000px]:h-dvh min-[1000px]:overflow-hidden">
@@ -92,23 +41,25 @@ export default () => {
             </h1>
           </section>
 
+          {appearanceError && (
+            <p role="alert" className="mb-4 text-sm text-solara-accent">
+              Unable to load appearance: {appearanceError}
+            </p>
+          )}
+          {pinError && (
+            <p role="alert" className="mb-4 text-sm text-solara-accent">
+              Unable to save pinned milestones: {pinError}
+            </p>
+          )}
+
           {loading ? (
             <p role="status" className="text-solara-muted">
               Loading milestones…
             </p>
-          ) : error !== null && appearanceError !== null ? (
-            <div>
-              {error && (
-                <p role="alert" className="text-solara-accent">
-                  Unable to load milestones: {error}
-                </p>
-              )}
-              {appearanceError && (
-                <p role="alert" className="mb-4 text-sm text-solara-accent">
-                  Unable to load appearance: {appearanceError}
-                </p>
-              )}
-            </div>
+          ) : error !== null ? (
+            <p role="alert" className="text-solara-accent">
+              Unable to load milestones: {error}
+            </p>
           ) : focusedMilestone ? (
             <>
               <div className="grid grid-cols-1 gap-6 max-w-5xl mx-auto">
@@ -134,7 +85,7 @@ export default () => {
                       <span>Upcoming milestones</span>
                     </h2>
                     <Timeline
-                      data={upcomingMilestones().slice(0, 5)}
+                      data={upcomingMilestones.slice(0, 5)}
                       format="MMMM DD"
                       align="right"
                     />
@@ -147,15 +98,20 @@ export default () => {
               No upcoming milestones.
             </p>
           )}
+          {!loading && error === null && milestones.length > 0 && (
+            <WinterProgress
+              milestones={milestones}
+              onSelectMilestone={focusMilestone}
+            />
+          )}
         </div>
         {!loading &&
           error == null &&
-          appearanceError == null &&
           focusedMilestone && (
             <MilestoneList
-              milestones={orderedMilestones()}
+              milestones={orderedMilestones}
               onTogglePinned={togglePinned}
-              onUpdateFocusMilestone={updateFocusMilestone}
+              onUpdateFocusMilestone={focusMilestone}
               focusedMilestoneId={focusedMilestone.id}
             />
           )}

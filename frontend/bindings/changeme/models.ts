@@ -3,6 +3,7 @@
 
 export interface Milestone {
     "id": number;
+    "type": string;
     "title": string;
     "date": string;
     "info": string;

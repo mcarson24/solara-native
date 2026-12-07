@@ -1,37 +1,56 @@
 const assert = require("node:assert/strict")
-const fs = require("node:fs")
 const path = require("node:path")
-const Module = require("node:module")
 const { test } = require("node:test")
-const ts = require("typescript")
 const React = require("react")
 const { renderToStaticMarkup } = require("react-dom/server")
+const { loadSource, createHookRuntime, flush } = require("./test-helpers.cjs")
 
-// Exercise App's loading transitions without requiring a running Wails bridge.
-function createApp(getMilestones) {
-  const states = []
-  let cursor = 0
-  let effect
+// Exercise the actual milestone hook with a mocked Go bridge and local storage.
+function createApp(getMilestones, options = {}) {
+  const runtime = createHookRuntime()
+  const storage = new Map(Object.entries(options.storage ?? {}))
+  const writes = []
+  let state
+  const hook = loadSource(
+    path.resolve(__dirname, "../src/hooks/UseMilestones.tsx"),
+    {
+      react: runtime.react,
+      "../../bindings/changeme/milestonesservice": { GetMilestones: getMilestones },
+    },
+    {
+      window: {
+        localStorage: {
+          getItem: (key) => storage.get(key) ?? null,
+          setItem(key, value) {
+            if (options.storageError) throw new Error(options.storageError)
+            storage.set(key, value)
+            writes.push([key, value])
+          },
+        },
+      },
+    },
+  )
   const filename = path.resolve(__dirname, "../src/App.tsx")
-  const mod = new Module(filename)
-  const localRequire = Module.createRequire(filename)
   const noop = () => null
   const stubs = {
-    react: {
-      ...React,
-      useState(initial) {
-        const index = cursor++
-        if (!(index in states)) states[index] = initial
-        return [states[index], (value) => {
-          states[index] = typeof value === "function" ? value(states[index]) : value
-        }]
+    react: runtime.react,
+    "./hooks/UseMilestones": {
+      useMilestones() {
+        state = hook.useMilestones()
+        return state
       },
-      useEffect(callback) { effect = callback },
     },
-    "../bindings/changeme": {
-      MilestonesService: { GetMilestones: getMilestones },
+    "./hooks/useThemeToggle": {
+      useAppearance: () => ({ error: options.appearanceError ?? null }),
     },
     "./components/Header": { Header: noop },
+    "./components/WinterProgress": {
+      WinterProgress: ({ onSelectMilestone, milestones }) => React.createElement(
+        "button",
+        { "data-progress-markers": milestones.length },
+        "Winter progress",
+      ),
+    },
     "./components/FocusedCountdown": {
       FocusedCountdown: ({ milestone }) => React.createElement("h2", null, milestone.title),
     },
@@ -41,25 +60,15 @@ function createApp(getMilestones) {
     },
     "@calendarjs/react": { Timeline: noop },
   }
-  mod.require = (id) => Object.hasOwn(stubs, id)
-    ? stubs[id]
-    : id.endsWith(".css") ? {} : localRequire(id)
-  mod._compile(ts.transpileModule(fs.readFileSync(filename, "utf8"), {
-    compilerOptions: {
-      module: ts.ModuleKind.CommonJS,
-      jsx: ts.JsxEmit.ReactJSX,
-    },
-  }).outputText, filename)
+  const App = loadSource(filename, stubs).default
   return {
-    render() {
-      cursor = 0
-      return renderToStaticMarkup(mod.exports.default())
-    },
-    mount: () => effect(),
+    render: () => runtime.render(() => renderToStaticMarkup(App())),
+    mount: () => runtime.mount(),
+    state: () => state,
+    storage,
+    writes,
   }
 }
-
-const flush = () => new Promise((resolve) => setImmediate(resolve))
 
 test("renders loading, then focuses the nearest future milestone", async () => {
   const app = createApp(async () => [
@@ -103,4 +112,100 @@ test("ignores a response after unmount", async () => {
   resolve([])
   await flush()
   assert.match(app.render(), /Loading milestones/)
+})
+
+test("appearance failures remain visible without hiding milestones", async () => {
+  const app = createApp(async () => [
+    { id: 1, title: "Nearest", date: "2099-01-01T12:00:00" },
+  ], { appearanceError: "Settings unavailable" })
+  app.render()
+  app.mount()
+  await flush()
+  const html = app.render()
+  assert.match(html, /Unable to load appearance: Settings unavailable/)
+  assert.match(html, /data-focused-id="1"/)
+})
+
+test("saved pins survive loading, toggling, and remounting", async () => {
+  const key = "solara:pinned-milestones"
+  let resolve
+  const app = createApp(() => new Promise((done) => { resolve = done }), {
+    storage: { [key]: "[2]" },
+  })
+  app.render()
+  const cleanup = app.mount()
+  assert.equal(app.storage.get(key), "[2]")
+  assert.equal(app.writes.length, 0)
+  const data = [
+    { id: 1, title: "Nearest", date: "2099-01-01T12:00:00" },
+    { id: 2, title: "Pinned", date: "2099-02-01T12:00:00" },
+  ]
+  resolve(data)
+  await flush()
+  app.render()
+  assert.deepEqual(app.state().orderedMilestones.map((m) => m.id), [2, 1])
+  app.state().togglePinned(1)
+  app.render()
+  assert.deepEqual(JSON.parse(app.storage.get(key)), [1, 2])
+  cleanup()
+
+  const reopened = createApp(async () => data, {
+    storage: Object.fromEntries(app.storage),
+  })
+  reopened.render()
+  reopened.mount()
+  await flush()
+  reopened.render()
+  assert.ok(reopened.state().milestones.every((m) => m.pinned))
+})
+
+test("backend failure does not erase saved pins", async () => {
+  const key = "solara:pinned-milestones"
+  const app = createApp(async () => { throw new Error("Offline") }, {
+    storage: { [key]: "[2]" },
+  })
+  app.render()
+  app.mount()
+  await flush()
+  app.render()
+  assert.equal(app.storage.get(key), "[2]")
+  assert.equal(app.writes.length, 0)
+})
+
+test("invalid saved pins are ignored", async () => {
+  for (const raw of ["not json", "{}", '[1,"2",null]']) {
+    const app = createApp(async () => [
+      { id: 1, title: "Nearest", date: "2099-01-01T12:00:00" },
+    ], { storage: { "solara:pinned-milestones": raw } })
+    app.render()
+    app.mount()
+    await flush()
+    assert.match(app.render(), /Nearest/)
+    assert.equal(app.state().milestones[0].pinned, raw.startsWith("["))
+  }
+})
+
+test("pin storage failure warns without hiding loaded milestones", async () => {
+  const app = createApp(async () => [
+    { id: 1, title: "Nearest", date: "2099-01-01T12:00:00" },
+  ], { storageError: "Storage unavailable" })
+  app.render()
+  app.mount()
+  await flush()
+  app.render()
+  const html = app.render()
+  assert.match(html, /Unable to save pinned milestones: Storage unavailable/)
+  assert.match(html, /data-focused-id="1"/)
+})
+
+test("progress remains available when all milestones are in the past", async () => {
+  const app = createApp(async () => [
+    { id: 1, title: "Past", date: "2000-01-01T12:00:00" },
+  ])
+  app.render()
+  app.mount()
+  await flush()
+  assert.match(app.render(), /data-progress-markers="1"/)
+  app.state().focusMilestone(app.state().milestones[0])
+  assert.match(app.render(), /<h2>Past<\/h2>/)
 })

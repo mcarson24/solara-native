@@ -16,6 +16,9 @@ func TestGetMilestonesOutsideProjectDirectory(t *testing.T) {
 		t.Fatal("expected embedded milestones")
 	}
 	for _, milestone := range milestones {
+		if milestone.Type != "event" && milestone.Type != "fraction" {
+			t.Errorf("milestone %d has invalid type %q", milestone.ID, milestone.Type)
+		}
 		if _, err := time.Parse("2006-01-02T15:04:05", milestone.Date); err != nil {
 			t.Errorf("milestone %d has invalid date %q: %v", milestone.ID, milestone.Date, err)
 		}

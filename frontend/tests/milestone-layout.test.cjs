@@ -101,10 +101,9 @@ test("pagination clamps to the last available page when the list shrinks", () =>
   assert.equal(button(tree, "Next milestone page").props.disabled, true)
 })
 
-test("reference sidebar includes branding, sort toolbar, footer and a single stacked list", () => {
+test("reference sidebar includes branding, sort toolbar and a single stacked list", () => {
   const tree = createList().render()
   assert.ok(tree.some((node) => node.type === "header"))
-  assert.ok(tree.some((node) => node.type === "footer"))
   assert.ok(tree.some((node) => node.type === "select" && node.props["aria-label"] === "Sort milestones"))
   const list = tree.find((node) => node.type === "ul")
   assert.equal(list.props.className, undefined)

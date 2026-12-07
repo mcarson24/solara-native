@@ -62,10 +62,10 @@ export const MilestoneList = ({
             setPage(0)
           }}
         >
-          <option className="bg-solara-surface text-white" value="date">
+          <option className="bg-solara-surface text-solara-foreground" value="date">
             Date
           </option>
-          <option className="bg-solara-surface text-white" value="name">
+          <option className="bg-solara-surface text-solara-foreground" value="name">
             Name
           </option>
         </select>
