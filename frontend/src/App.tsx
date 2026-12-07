@@ -8,16 +8,8 @@ import { CalendarArrowRight } from "lucide-react"
 import { Timeline } from "@calendarjs/react"
 import "@calendarjs/ce/dist/style.css"
 
-import "./index.css"
-
 export default () => {
-  const {
-    appearance,
-    loading: appearanceLoading,
-    saving: appearanceSaving,
-    error: appearanceError,
-    setAppearance,
-  } = useAppearance()
+  const { error: appearanceError } = useAppearance()
   const [milestones, setMilestones] = useState<Milestone[]>([])
   const [focusedMilestone, setFocusedMilestone] = useState<Milestone | null>(
     null,
@@ -100,44 +92,23 @@ export default () => {
             </h1>
           </section>
 
-          <div className="mb-6">
-            <label
-              htmlFor="appearance"
-              className="mr-3 text-sm text-solara-muted"
-            >
-              Appearance
-            </label>
-            <select
-              id="appearance"
-              value={appearance}
-              disabled={appearanceLoading || appearanceSaving}
-              onChange={(e) => {
-                const next = e.target.value
-                if (next === "light" || next === "dark" || next === "system") {
-                  void setAppearance(next)
-                }
-              }}
-              className="rounded-lg border border-solara-border bg-solara-surface px-3 py-2 text-solara-foreground"
-            >
-              <option value="system">System</option>
-              <option value="light">Light</option>
-              <option value="dark">Dark</option>
-            </select>
-            {appearanceError && (
-              <p role="alert" className="mt-2 text-sm text-solara-accent">
-                Unable to update theme: {appearanceError}
-              </p>
-            )}
-          </div>
-
           {loading ? (
             <p role="status" className="text-solara-muted">
               Loading milestones…
             </p>
-          ) : error !== null ? (
-            <p role="alert" className="text-solara-accent">
-              Unable to load milestones: {error}
-            </p>
+          ) : error !== null && appearanceError !== null ? (
+            <div>
+              {error && (
+                <p role="alert" className="text-solara-accent">
+                  Unable to load milestones: {error}
+                </p>
+              )}
+              {appearanceError && (
+                <p role="alert" className="mb-4 text-sm text-solara-accent">
+                  Unable to load appearance: {appearanceError}
+                </p>
+              )}
+            </div>
           ) : focusedMilestone ? (
             <>
               <div className="grid grid-cols-1 gap-6 max-w-5xl mx-auto">
@@ -177,14 +148,17 @@ export default () => {
             </p>
           )}
         </div>
-        {!loading && error === null && focusedMilestone && (
-          <MilestoneList
-            milestones={orderedMilestones()}
-            onTogglePinned={togglePinned}
-            onUpdateFocusMilestone={updateFocusMilestone}
-            focusedMilestoneId={focusedMilestone.id}
-          />
-        )}
+        {!loading &&
+          error == null &&
+          appearanceError == null &&
+          focusedMilestone && (
+            <MilestoneList
+              milestones={orderedMilestones()}
+              onTogglePinned={togglePinned}
+              onUpdateFocusMilestone={updateFocusMilestone}
+              focusedMilestoneId={focusedMilestone.id}
+            />
+          )}
       </main>
     </div>
   )

@@ -53,6 +53,54 @@ func main() {
 		},
 	})
 
+	// Create settings window
+	openSettings := func() {
+		if window, exists := app.Window.GetByName("settings"); exists {
+			if window.IsMinimised() {
+				window.UnMinimise()
+			}
+			window.Show()
+			window.Focus()
+			return
+		}
+		app.Window.NewWithOptions(application.WebviewWindowOptions{
+			Name:				"settings",
+			Title:				"Settings",
+			Height:				480,
+			Width:				300,
+			DisableResize: 		true,
+			URL:				"/#/settings",
+		})
+	}
+
+	menu := application.NewMenu()
+
+	appMenu := menu.AddSubmenu("Solara")
+	appMenu.AddRole(application.About)
+	appMenu.AddSeparator()
+
+	appMenu.Add("Settings...").
+		SetAccelerator("CmdOrCtrl+,").
+		OnClick(func(_ *application.Context) {
+			openSettings()
+		})
+
+	appMenu.AddSeparator()
+	appMenu.AddRole(application.ServicesMenu)
+	appMenu.AddSeparator()
+	appMenu.AddRole(application.Hide)
+	appMenu.AddRole(application.HideOthers)
+	appMenu.AddRole(application.UnHide)
+	appMenu.AddSeparator()
+	appMenu.AddRole(application.Quit)
+
+	menu.AddRole(application.FileMenu)
+	menu.AddRole(application.EditMenu)
+	menu.AddRole(application.ViewMenu)
+	menu.AddRole(application.WindowMenu)
+
+	app.Menu.Set(menu)
+
 	// Create a new window with the necessary options.
 	// 'Title' is the title of the window.
 	// 'Mac' options tailor the window when running on macOS.
