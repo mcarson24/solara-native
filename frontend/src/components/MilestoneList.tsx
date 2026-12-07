@@ -26,9 +26,9 @@ export const MilestoneList = ({
   const scrollBarRef = useRef<HTMLDivElement>(null)
   const nextMilestoneRef = useRef<HTMLLIElement>(null)
 
-  const nextMilestone = [...milestones]
-    .filter((milestone) => new Date(milestone.date).getTime() > Date.now())
-    .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime())[0]
+  const nextMilestone = milestones.find(
+    (milestone) => new Date(milestone.date).getTime() > Date.now(),
+  )
 
   useEffect(() => {
     const container = scrollBarRef.current
