@@ -97,13 +97,19 @@ export const useMilestones = () => {
     (a, b) => new Date(a.date).getTime() - new Date(b.date).getTime(),
   )
 
+  const achievedMilestones = milestonesByDate.filter(
+    (milestone) => new Date(milestone.date) <= now,
+  )
+
   const upcomingMilestones = milestonesByDate.filter(
     (milestone) => now < new Date(milestone.date),
   )
 
-  const orderedMilestones = [...milestonesByDate].sort(
-    (a, b) => Number(b.pinned) - Number(a.pinned),
-  )
+  const orderedMilestones = [
+    ...achievedMilestones,
+    ...upcomingMilestones.filter((milestone) => milestone.pinned),
+    ...upcomingMilestones.filter((milestone) => !milestone.pinned),
+  ]
 
   const togglePinned = (id: number) => {
     setMilestones((current) =>

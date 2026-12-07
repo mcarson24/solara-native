@@ -1,7 +1,8 @@
-import { useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { ChevronLeft, ChevronRight, Sun } from "lucide-react"
 import { MilestoneCard } from "./MilestoneCard"
 import { type Milestone } from "../../bindings/changeme"
+import { useMilestones } from "../hooks/UseMilestones"
 
 type MilestoneListProps = {
   milestones: Milestone[]
@@ -19,12 +20,34 @@ export const MilestoneList = ({
   focusedMilestoneId,
 }: MilestoneListProps) => {
   const [page, setPage] = useState(0)
-  // const [orderBy, setOrderBy] = useState<"date">("date")
-  const orderedMilestones = [...milestones].sort(
-    (a, b) => Number(b.pinned) - Number(a.pinned),
-  )
+
   const pageCount = Math.max(1, Math.ceil(milestones.length / PAGE_SIZE))
   const currentPage = Math.min(page, pageCount - 1)
+
+  const scrollBarRef = useRef<HTMLDivElement>(null)
+  const nextMilestoneRef = useRef<HTMLLIElement>(null)
+
+  const nextMilestone = [...milestones]
+    .filter((milestone) => {
+      new Date(milestone.date).getTime() > Date.now()
+    })
+    .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime())[0]
+
+  useEffect(() => {
+    const container = scrollBarRef.current
+    const target = nextMilestoneRef.current
+
+    // On small layouts, we will use pagination, not scrolling; handle this:
+    if (
+      !container ||
+      !target ||
+      !window.matchMedia("(min-width: 1000px)").matches
+    )
+      return
+
+    container.scrollTop +=
+      target.getBoundingClientRect().top - container.getBoundingClientRect().top
+  }, [nextMilestone?.id])
 
   return (
     <aside
@@ -67,10 +90,14 @@ export const MilestoneList = ({
         </select> */}
       </div>
 
-      <div className="min-h-0 px-2.5 pt-0.5 pb-3 min-[1000px]:flex-1 min-[1000px]:overflow-y-auto min-[1000px]:overscroll-contain [scrollbar-width:thin] [scrollbar-color:var(--color-solara-border)_transparent]">
+      <div
+        className="min-h-0 px-2.5 pt-0.5 pb-3 min-[1000px]:flex-1 min-[1000px]:overflow-y-auto min-[1000px]:overscroll-contain [scrollbar-width:thin] [scrollbar-color:var(--color-solara-border)_transparent]"
+        ref={scrollBarRef}
+      >
         <ul id="events-grid">
-          {orderedMilestones.map((milestone, index) => (
+          {milestones.map((milestone, index) => (
             <li
+              ref={milestone.id === nextMilestone?.id ? nextMilestoneRef : null}
               key={milestone.id}
               className={`relative pb-1 [&>article]:mb-0 before:pointer-events-none before:absolute before:left-[27px] before:z-10 before:w-px before:-translate-x-1/2 before:bg-solara-border before:content-[''] ${
                 index === 0
@@ -79,7 +106,7 @@ export const MilestoneList = ({
                     ? "before:top-[38px] min-[1000px]:before:top-0"
                     : "before:top-0"
               } ${
-                index === orderedMilestones.length - 1
+                index === milestones.length - 1
                   ? "before:bottom-[calc(100%-38px)]"
                   : index === (currentPage + 1) * PAGE_SIZE - 1
                     ? "before:bottom-[calc(100%-38px)] min-[1000px]:before:bottom-0"
