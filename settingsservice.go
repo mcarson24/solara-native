@@ -10,14 +10,14 @@ import (
 	"github.com/wailsapp/wails/v3/pkg/application"
 )
 
-
 type Settings struct {
-	Appearance string `json:"appearance"`
+	Appearance         string `json:"appearance"`
+	PinnedMilestoneIDs []int  `json:"pinnedMilestoneIds"`
 }
 
 type SettingsService struct {
-	path	string
-	mu 		sync.Mutex
+	path string
+	mu   sync.Mutex
 }
 
 func NewSettingsService() (*SettingsService, error) {
@@ -35,6 +35,10 @@ func (s *SettingsService) GetSettings() (Settings, error) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 
+	return s.load()
+}
+
+func (s *SettingsService) load() (Settings, error) {
 	settings := Settings{Appearance: "system"}
 
 	data, err := os.ReadFile(s.path)
@@ -48,10 +52,10 @@ func (s *SettingsService) GetSettings() (Settings, error) {
 		return Settings{}, err
 	}
 	switch settings.Appearance {
-		case "light", "dark", "system":
-			return settings, nil
-		default:
-			return Settings{}, fmt.Errorf("invalid appearance value: %q", settings.Appearance)
+	case "light", "dark", "system":
+		return settings, nil
+	default:
+		return Settings{}, fmt.Errorf("invalid appearance value: %q", settings.Appearance)
 	}
 }
 
@@ -62,20 +66,45 @@ func (s *SettingsService) SetAppearance(appearance string) error {
 	default:
 		return fmt.Errorf("invalid appearance: %q", appearance)
 	}
-	settings := Settings{Appearance: appearance}
+	return s.update(func(settings *Settings) {
+		settings.Appearance = appearance
+	})
+}
 
+func (s *SettingsService) SetPinnedMilestoneIDs(ids []int) error {
+	// A non-nil empty slice distinguishes cleared pins from legacy settings.
+	pinnedIDs := make([]int, 0, len(ids))
+	seen := make(map[int]bool, len(ids))
+	for _, id := range ids {
+		if !seen[id] {
+			pinnedIDs = append(pinnedIDs, id)
+			seen[id] = true
+		}
+	}
+	return s.update(func(settings *Settings) {
+		settings.PinnedMilestoneIDs = pinnedIDs
+	})
+}
+
+func (s *SettingsService) update(change func(*Settings)) error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+
+	settings, err := s.load()
+	if err != nil {
+		return err
+	}
+	change(&settings)
 	if err := s.save(settings); err != nil {
 		return err
 	}
-		
-	application.Get().Event.Emit("settings:changed", settings)
+	if app := application.Get(); app != nil {
+		app.Event.Emit("settings:changed", settings)
+	}
 	return nil
 }
 
 func (s *SettingsService) save(settings Settings) error {
-	s.mu.Lock()
-	defer s.mu.Unlock()
-
 	data, err := json.MarshalIndent(settings, "", "  ")
 	if err != nil {
 		return err
@@ -85,5 +114,17 @@ func (s *SettingsService) save(settings Settings) error {
 		return err
 	}
 
-	return os.WriteFile(s.path, data, 0600)
+	file, err := os.CreateTemp(filepath.Dir(s.path), ".settings-*")
+	if err != nil {
+		return err
+	}
+	defer os.Remove(file.Name())
+	if _, err := file.Write(data); err != nil {
+		file.Close()
+		return err
+	}
+	if err := file.Close(); err != nil {
+		return err
+	}
+	return os.Rename(file.Name(), s.path)
 }

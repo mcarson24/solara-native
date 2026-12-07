@@ -26,9 +26,13 @@ export const MilestoneList = ({
   const scrollBarRef = useRef<HTMLDivElement>(null)
   const nextMilestoneRef = useRef<HTMLLIElement>(null)
 
-  const nextMilestone = [...milestones]
-    .filter((milestone) => new Date(milestone.date).getTime() > Date.now())
-    .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime())[0]
+  const nextMilestone = milestones.find(
+    (milestone) => new Date(milestone.date).getTime() > Date.now(),
+  )
+
+  const completedMilestones = milestones.filter(
+    (milestone) => new Date(milestone.date).getTime() <= Date.now(),
+  )
 
   useEffect(() => {
     const container = scrollBarRef.current
@@ -66,7 +70,8 @@ export const MilestoneList = ({
         >
           Milestones{" "}
           <span className="ml-1.25 text-[10px] tabular-nums">
-            {milestones.length}
+            {completedMilestones.length}/{milestones.length}{" "}
+            <span className="lowercase">complete</span>
           </span>
         </h2>
         {/* <select
@@ -96,7 +101,11 @@ export const MilestoneList = ({
             <li
               ref={milestone.id === nextMilestone?.id ? nextMilestoneRef : null}
               key={milestone.id}
-              className={`relative pb-1 [&>article]:mb-0 before:pointer-events-none before:absolute before:left-[27px] before:z-10 before:w-px before:-translate-x-1/2 before:bg-solara-border before:content-[''] ${
+              className={`relative pb-1 [&>article]:mb-0 before:pointer-events-none before:absolute before:left-[27px] before:z-10 before:w-px before:-translate-x-1/2 before:content-[''] ${
+                new Date(milestone.date).getTime() <= Date.now()
+                  ? "before:bg-solara-accent"
+                  : "before:bg-solara-border"
+              } ${
                 index === 0
                   ? "before:top-[38px]"
                   : index === currentPage * PAGE_SIZE

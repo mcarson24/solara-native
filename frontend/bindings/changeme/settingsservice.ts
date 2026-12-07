@@ -16,3 +16,7 @@ export function GetSettings(): $CancellablePromise<$models.Settings> {
 export function SetAppearance(appearance: string): $CancellablePromise<void> {
     return $Call.ByID(3115773086, appearance);
 }
+
+export function SetPinnedMilestoneIDs(ids: number[] | null): $CancellablePromise<void> {
+    return $Call.ByID(2780834434, ids);
+}
