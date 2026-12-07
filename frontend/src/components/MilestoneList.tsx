@@ -30,6 +30,10 @@ export const MilestoneList = ({
     (milestone) => new Date(milestone.date).getTime() > Date.now(),
   )
 
+  const completedMilestones = milestones.filter(
+    (milestone) => new Date(milestone.date).getTime() <= Date.now(),
+  )
+
   useEffect(() => {
     const container = scrollBarRef.current
     const target = nextMilestoneRef.current
@@ -66,7 +70,8 @@ export const MilestoneList = ({
         >
           Milestones{" "}
           <span className="ml-1.25 text-[10px] tabular-nums">
-            {milestones.length}
+            {completedMilestones.length}/{milestones.length}{" "}
+            <span className="lowercase">complete</span>
           </span>
         </h2>
         {/* <select
