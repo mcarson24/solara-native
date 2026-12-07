@@ -56,7 +56,7 @@ export const FocusedCountdown = ({
   return (
     <section
       id="featured-event"
-      className="relative isolate overflow-hidden rounded-3xl border border-solara-border bg-[#20231f] min-h-[500px] shadow-2xl shadow-black/20"
+      className="relative isolate overflow-hidden rounded-3xl border border-solara-border bg-[#20231f] min-h-[400px] shadow-2xl shadow-black/20"
     >
       <div className="absolute inset-0 -z-10">
         <img
@@ -75,13 +75,13 @@ export const FocusedCountdown = ({
         <div className="absolute inset-0 bg-linear-to-r from-[#101a14]/60 to-transparent"></div>
       </div>
 
-      <div className="relative flex min-h-[500px] flex-col justify-end p-5 sm:p-9">
+      <div className="relative flex min-h-[400px] flex-col justify-end p-5 sm:p-9">
         <div className="flex items-start justify-between">
           <div>
-            <p className="text-solara-accent text-xs font-bold tracking-widest uppercase flex items-center gap-2">
+            {/* <p className="text-solara-accent text-xs font-bold tracking-widest uppercase flex items-center gap-2">
               <span className="w-2 h-2 rounded-full bg-solara-accent"></span>
               Selected Milestone
-            </p>
+            </p> */}
 
             <h2
               id="featured-title"
