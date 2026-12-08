@@ -53,24 +53,37 @@ func main() {
 		},
 	})
 
+	var mainWindow *application.WebviewWindow
+
 	// Create settings window
 	openSettings := func() {
-		if window, exists := app.Window.GetByName("settings"); exists {
-			if window.IsMinimised() {
-				window.UnMinimise()
-			}
-			window.Show()
-			window.Focus()
-			return
+		window, exists := app.Window.GetByName("settings")
+
+		if !exists {
+			window = app.Window.NewWithOptions(application.WebviewWindowOptions{
+				Name:				"settings",
+				Title:				"Settings",
+				Height:				180,
+				Width:				400,
+				DisableResize: 		true,
+				URL:				"/#/settings",
+				Hidden:				true,
+			})
 		}
-		app.Window.NewWithOptions(application.WebviewWindowOptions{
-			Name:				"settings",
-			Title:				"Settings",
-			Height:				180,
-			Width:				400,
-			DisableResize: 		true,
-			URL:				"/#/settings",
-		})
+			
+		if window.IsMinimised() {
+			window.UnMinimise()
+		}
+
+		// Center the settings window on the main window.
+		x, y := mainWindow.Position()
+		window.SetPosition(
+			x + (mainWindow.Width() - window.Width()) / 2,
+			y + (mainWindow.Height() - window.Height()) / 2,
+		)
+
+		window.Show()
+		window.Focus()
 	}
 
 	menu := application.NewMenu()
@@ -106,7 +119,7 @@ func main() {
 	// 'Mac' options tailor the window when running on macOS.
 	// 'BackgroundColour' is the background colour of the window.
 	// 'URL' is the URL that will be loaded into the webview.
-	app.Window.NewWithOptions(application.WebviewWindowOptions{
+	mainWindow = app.Window.NewWithOptions(application.WebviewWindowOptions{
 		Title: "Solara",
 		// Window sized to the golden ratio (1300 / 800 ≈ 1.618).
 		Width:  1300,
