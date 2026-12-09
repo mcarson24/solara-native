@@ -202,9 +202,10 @@ func main() {
 		app.Quit()
 	})
 
-	app.Event.On("ui:focus-milestone", func(_ *application.CustomEvent) {
-		application.InvokeAsync(showMainWindow)
-	})
+	// Listen for focus-milesone event, open main window when it is emitted.
+	// app.Event.On("ui:focus-milestone", func(_ *application.CustomEvent) {
+	// 	application.InvokeAsync(showMainWindow)
+	// })
 
 	// Create a goroutine that emits an event containing the current time every second.
 	// The frontend can listen to this event and update the UI accordingly.
