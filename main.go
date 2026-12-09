@@ -8,7 +8,6 @@ import (
 
 	"github.com/wailsapp/wails/v3/pkg/application"
 	"github.com/wailsapp/wails/v3/pkg/events"
-	"github.com/wailsapp/wails/v3/pkg/icons"
 )
 
 // Wails uses Go's `embed` package to embed the frontend files into the binary.
@@ -18,6 +17,9 @@ import (
 
 //go:embed all:frontend/dist
 var assets embed.FS
+
+//go:embed build/menubar-template.png
+var menuBarIcon []byte
 
 func init() {
 	// Register a custom event whose associated data type is string.
@@ -60,7 +62,7 @@ func main() {
 	})
 
 	tray := app.SystemTray.New()
-	tray.SetTemplateIcon(icons.SystrayMacTemplate)
+	tray.SetTemplateIcon(menuBarIcon)
 	tray.SetTooltip("Solara")
 
 	panel := app.Window.NewWithOptions(application.WebviewWindowOptions{
