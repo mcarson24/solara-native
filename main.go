@@ -7,6 +7,8 @@ import (
 	"time"
 
 	"github.com/wailsapp/wails/v3/pkg/application"
+	"github.com/wailsapp/wails/v3/pkg/events"
+	"github.com/wailsapp/wails/v3/pkg/icons"
 )
 
 // Wails uses Go's `embed` package to embed the frontend files into the binary.
@@ -52,6 +54,31 @@ func main() {
 			ApplicationShouldTerminateAfterLastWindowClosed: true,
 		},
 	})
+
+	tray := app.SystemTray.New()
+	tray.SetTemplateIcon(icons.SystrayMacTemplate)
+	tray.SetTooltip("Solara")
+
+	panel := app.Window.NewWithOptions(application.WebviewWindowOptions{
+		Name:					"menubar",
+		Title:					"Solara",
+		Width:					360,
+		Height:					220,
+		URL:					"/#/menubar",
+		Frameless: 				true,			
+		AlwaysOnTop: 			true,	
+		Hidden:					true,
+		DisableResize:			true,
+		HideOnEscape: 			true,		
+		HideOnFocusLost: 		true,	
+	})	
+
+	panel.RegisterHook(events.Common.WindowClosing, func(event *application.WindowEvent) {
+		panel.Hide()
+		event.Cancel()
+	})
+
+	tray.AttachWindow(panel).WindowOffset(5)
 
 	var mainWindow *application.WebviewWindow
 
