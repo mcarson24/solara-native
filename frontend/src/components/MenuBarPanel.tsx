@@ -5,6 +5,7 @@ import { useAppearance } from "../hooks/useThemeToggle"
 import { type Milestone } from "../../bindings/changeme"
 import { GetMilestones } from "../../bindings/changeme/milestonesservice"
 import "../../bindings/events"
+import moment from "moment"
 
 export const MenuBarPanel = () => {
   const { error: appearanceError } = useAppearance()
@@ -65,6 +66,17 @@ export const MenuBarPanel = () => {
   const selectedMilestones = datedMilestones.filter(
     ({ date }) => date.toDateString() === selectedDate.toDateString(),
   )
+
+  const findNextMilestone = (day: Date) => {
+    const nextMilestone = datedMilestones.find(
+      ({ date }) => date.getTime() >= new Date().getTime(),
+    )
+
+    if (nextMilestone === undefined) return null
+    return nextMilestone.date
+  }
+
+  const nextMilestone = findNextMilestone(selectedDate)
 
   const requestAction = async (
     action: "ui:open-main" | "ui:open-settings" | "ui:quit",
@@ -132,9 +144,23 @@ export const MenuBarPanel = () => {
             Unable to load milestones: {milestoneError}
           </p>
         ) : selectedMilestones.length === 0 ? (
-          <p className="text-sm text-solara-muted">
-            No milestones on this day.
-          </p>
+          <>
+            <p className="text-sm text-solara-muted">
+              No milestones on this day.
+            </p>
+            {nextMilestone && (
+              <div className="text-xs text-solara-muted">
+                The next milestone is on:
+                <button
+                  type="button"
+                  className="ml-auto rounded-lg px-3 py-2 text-xs text-solara-muted hover:bg-solara-hover hover:cursor-pointer"
+                  onClick={() => void selectDay(nextMilestone)}
+                >
+                  {moment(nextMilestone).format("MMM Do")}
+                </button>
+              </div>
+            )}
+          </>
         ) : (
           <ul className="flex flex-col gap-3">
             {selectedMilestones.map(({ milestone, date }) => (
