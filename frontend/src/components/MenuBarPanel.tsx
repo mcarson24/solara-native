@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react"
+import { Events } from "@wailsio/runtime"
 import { DayPicker } from "@daypicker/react"
 import { useAppearance } from "../hooks/useThemeToggle"
 import { type Milestone } from "../../bindings/changeme"
@@ -11,6 +12,7 @@ export const MenuBarPanel = () => {
   const [milestones, setMilestones] = useState<Milestone[]>([])
   const [loading, setLoading] = useState(true)
   const [milestoneError, setMilestoneError] = useState<string | null>(null)
+  const [actionError, setActionError] = useState<string | null>(null)
 
   useEffect(() => {
     let active = true
@@ -49,6 +51,18 @@ export const MenuBarPanel = () => {
   const selectedMilestones = datedMilestones.filter(
     ({ date }) => date.toDateString() === selectedDate.toDateString(),
   )
+
+  const requestAction = async (
+    action: "ui:open-main" | "ui:open-settings" | "ui:quit",
+  ) => {
+    setActionError(null)
+
+    try {
+      await Events.Emit(action, {})
+    } catch (error) {
+      setActionError(error instanceof Error ? error.message : String(error))
+    }
+  }
 
   return (
     <main className="flex flex-col h-dvh gap-3 overflow-y-auto bg-solara-bg p-5 text-solara-foreground">
@@ -127,6 +141,36 @@ export const MenuBarPanel = () => {
           Unable to load appearance: {appearanceError}
         </p>
       )}
+
+      <footer className="flex items-center shrink-0 gap-2 border-t border-solara-border pt-3">
+        <button
+          type="button"
+          className="rounded-lg px-3 py-2 text-sm font-semibold text-solara-accent hover:bg-solara-hover hover:cursor-pointer"
+          onClick={() => void requestAction("ui:open-main")}
+        >
+          Open Solara
+        </button>
+        <button
+          type="button"
+          className="rounded-lg px-3 py-2 text-xs text-solara-muted hover:bg-solara-hover hover:cursor-pointer"
+          onClick={() => void requestAction("ui:open-settings")}
+        >
+          Settings
+        </button>
+        <button
+          type="button"
+          className="ml-auto rounded-lg px-3 py-2 text-xs text-solara-muted hover:solara-hover hover:cursor-pointer"
+          onClick={() => void requestAction("ui:quit")}
+        >
+          Quit
+        </button>
+
+        {actionError && (
+          <p role="alert" className="text-xs text-solara-accent">
+            Unable to send action: {actionError}
+          </p>
+        )}
+      </footer>
     </main>
   )
 }
