@@ -3,7 +3,6 @@ import { DayPicker } from "@daypicker/react"
 import { useAppearance } from "../hooks/useThemeToggle"
 import { type Milestone } from "../../bindings/changeme"
 import { GetMilestones } from "../../bindings/changeme/milestonesservice"
-import { Construction } from "lucide-react"
 
 export const MenuBarPanel = () => {
   const { error: appearanceError } = useAppearance()
@@ -52,7 +51,7 @@ export const MenuBarPanel = () => {
   )
 
   return (
-    <main className="min-h-screen bg-solara-bg p-5 text-solara-foreground">
+    <main className="flex flex-col h-dvh gap-3 overflow-y-auto bg-solara-bg p-5 text-solara-foreground">
       <h1 className="font-heading text-lg font-bold text-solara-accent">
         Solara
       </h1>
@@ -74,8 +73,57 @@ export const MenuBarPanel = () => {
         })}`}
       />
 
+      <section
+        aria-labelledby="selected-milesetone-heading"
+        className="flex flex-col gap-3 border-t border-solara-border pt-3"
+      >
+        <h2 id="selected-milestone-heading" className="text-sm font-semibold">
+          Milestones on{" "}
+          {selectedDate.toLocaleDateString(undefined, {
+            month: "short",
+            day: "numeric",
+          })}
+        </h2>
+
+        {selectedMilestones && loading ? (
+          <p role="status" className="text-sm text-solara-muted">
+            Loading Milestones...
+          </p>
+        ) : milestoneError ? (
+          <p role="alert" className="text-sm text-solara-accent">
+            Unable to load milestones: {milestoneError}
+          </p>
+        ) : selectedMilestones.length === 0 ? (
+          <p className="text-sm text-solara-muted">
+            No milestones on this day.
+          </p>
+        ) : (
+          <ul className="flex flex-col gap-3">
+            {selectedMilestones.map(({ milestone, date }) => (
+              <li
+                key={milestone.id}
+                className="flex flex-col gap-1 rounded-lg bg-solara surface p-3"
+              >
+                <h3 className="text-sm font-semibold text-solara-accent">
+                  {milestone.title}
+                </h3>
+                <p className="text-xs text-solara-muted">
+                  {date.toLocaleDateString(undefined, {
+                    hour: "numeric",
+                    minute: "2-digit",
+                  })}
+                </p>
+                <p className="text-xs leading-relaxed text-solara-muted">
+                  {milestone.info}
+                </p>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+
       {appearanceError && (
-        <p role="error" className="mt-3 text-sm text-solara-accent">
+        <p role="alert" className="mt-3 text-sm text-solara-accent">
           Unable to load appearance: {appearanceError}
         </p>
       )}
