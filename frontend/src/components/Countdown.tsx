@@ -13,7 +13,7 @@ export const CountdownRenderer = ({
   seconds,
 }: CountdownRendererProps) => {
   const numberClasses =
-    "font-heading text-3xl min-[380px]:text-4xl sm:text-5xl xl:text-6xl font-bold tabular-nums text-solara-accent"
+    "font-heading text-3xl min-[380px]:text-4xl sm:text-5xl xl:text-6xl text-center font-bold tabular-nums text-solara-accent"
 
   return (
     <div id="featured-countdown" className="flex items-center gap-2 sm:gap-4">
