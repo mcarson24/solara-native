@@ -18,3 +18,18 @@ export const SettingsChanged = "settings:changed";
  */
 export const Time = "time";
 
+/**
+ * Name of the custom event "ui:open-main".
+ */
+export const UiOpenMain = "ui:open-main";
+
+/**
+ * Name of the custom event "ui:open-settings".
+ */
+export const UiOpenSettings = "ui:open-settings";
+
+/**
+ * Name of the custom event "ui:quit".
+ */
+export const UiQuit = "ui:quit";
+

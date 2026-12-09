@@ -25,6 +25,9 @@ func init() {
 	// and provide a strongly typed JS/TS API for them.
 	application.RegisterEvent[string]("time")
 	application.RegisterEvent[Settings]("settings:changed")
+	application.RegisterEvent[struct{}]("ui:open-main")
+	application.RegisterEvent[struct{}]("ui:open-settings")
+	application.RegisterEvent[struct{}]("ui:quit")
 }
 
 // main function serves as the application's entry point. It initializes the application, creates a window,
@@ -51,7 +54,7 @@ func main() {
 			Handler: application.AssetFileServerFS(assets),
 		},
 		Mac: application.MacOptions{
-			ApplicationShouldTerminateAfterLastWindowClosed: true,
+			ApplicationShouldTerminateAfterLastWindowClosed: false,
 		},
 	})
 
@@ -103,11 +106,16 @@ func main() {
 		}
 
 		// Center the settings window on the main window.
-		x, y := mainWindow.Position()
-		window.SetPosition(
-			x + (mainWindow.Width() - window.Width()) / 2,
-			y + (mainWindow.Height() - window.Height()) / 2,
-		)
+		if mainWindow.IsVisible() && !mainWindow.IsMinimised() {
+			x, y := mainWindow.Position()
+
+			window.SetPosition(
+				x + (mainWindow.Width() - window.Width()) / 2,
+				y + (mainWindow.Height() - window.Height()) / 2,
+			)
+		} else {
+			window.Center()
+		}
 
 		window.Show()
 		window.Focus()
@@ -158,6 +166,33 @@ func main() {
 		},
 		BackgroundColour: application.NewRGB(6, 7, 15),
 		URL:              "/",
+	})
+
+	mainWindow.RegisterHook(events.Common.WindowClosing, func(event *application.WindowEvent) {
+		event.Cancel()
+		mainWindow.Hide()
+	})
+
+	app.Event.On("ui:open-main", func(_ *application.CustomEvent) {
+		panel.Hide()
+		app.Show()
+
+		if mainWindow.IsMinimised() {
+			mainWindow.UnMinimise()
+		}
+
+		mainWindow.Show()
+		mainWindow.Focus()
+	})
+
+	app.Event.On("ui:open-settings", func(_ *application.CustomEvent) {
+		panel.Hide()
+		app.Show()
+		openSettings()
+	})
+
+	app.Event.On("ui:quit", func(_ *application.CustomEvent) {
+		app.Quit()
 	})
 
 	// Create a goroutine that emits an event containing the current time every second.
