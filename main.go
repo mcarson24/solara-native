@@ -174,21 +174,25 @@ func main() {
 	})
 
 	app.Event.On("ui:open-main", func(_ *application.CustomEvent) {
-		panel.Hide()
-		app.Show()
-
-		if mainWindow.IsMinimised() {
-			mainWindow.UnMinimise()
-		}
-
-		mainWindow.Show()
-		mainWindow.Focus()
+		application.InvokeAsync(func() {
+			panel.Hide()
+			app.Show()
+			
+			if mainWindow.IsMinimised() {
+				mainWindow.UnMinimise()
+			}
+	
+			mainWindow.Show()
+			mainWindow.Focus()
+		})
 	})
 
 	app.Event.On("ui:open-settings", func(_ *application.CustomEvent) {
-		panel.Hide()
-		app.Show()
-		openSettings()
+		application.InvokeAsync(func() {
+			panel.Hide()
+			app.Show()
+			openSettings()
+		})
 	})
 
 	app.Event.On("ui:quit", func(_ *application.CustomEvent) {
