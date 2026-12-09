@@ -14,6 +14,7 @@ declare module "@wailsio/runtime" {
         interface CustomEvents {
             "settings:changed": main$0.Settings;
             "time": string;
+            "ui:focus-milestone": number;
             "ui:open-main": {};
             "ui:open-settings": {};
             "ui:quit": {};

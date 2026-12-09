@@ -19,6 +19,11 @@ export const SettingsChanged = "settings:changed";
 export const Time = "time";
 
 /**
+ * Name of the custom event "ui:focus-milestone".
+ */
+export const UiFocusMilestone = "ui:focus-milestone";
+
+/**
  * Name of the custom event "ui:open-main".
  */
 export const UiOpenMain = "ui:open-main";

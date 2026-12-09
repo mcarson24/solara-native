@@ -5,6 +5,7 @@ import {
   SetPinnedMilestoneIDs,
 } from "../../bindings/changeme/settingsservice"
 import { type Milestone } from "../../bindings/changeme"
+import { Events } from "@wailsio/runtime"
 
 const PINNED_MILESTONES_KEY = "solara:pinned-milestones"
 
@@ -58,6 +59,17 @@ export const useMilestones = () => {
   const [pinError, setPinError] = useState<string | null>(null)
   const [loaded, setLoaded] = useState(false)
   const saveQueue = useRef<Promise<void>>(Promise.resolve())
+  const [pendingFocusId, setPendingFocusId] = useState<number | null>(null)
+
+  useEffect(() => {
+    return Events.On("ui:focus-milestone", (event) => {
+      const id = event.data
+
+      if (Number.isSafeInteger(id) && id > 0) {
+        setPendingFocusId(id)
+      }
+    })
+  }, [])
 
   useEffect(() => {
     let active = true
@@ -94,6 +106,18 @@ export const useMilestones = () => {
       active = false
     }
   }, [])
+
+  useEffect(() => {
+    if (loading || pendingFocusId === null) return
+
+    const milestone = milestones.find(
+      (milestone) => milestone.id === pendingFocusId,
+    )
+
+    if (milestone) setFocusedMilestone(milestone)
+
+    setPendingFocusId(null)
+  }, [milestones, loading, pendingFocusId])
 
   useEffect(() => {
     if (!loaded) return

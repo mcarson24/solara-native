@@ -4,6 +4,7 @@ import { DayPicker } from "@daypicker/react"
 import { useAppearance } from "../hooks/useThemeToggle"
 import { type Milestone } from "../../bindings/changeme"
 import { GetMilestones } from "../../bindings/changeme/milestonesservice"
+import "../../bindings/events"
 
 export const MenuBarPanel = () => {
   const { error: appearanceError } = useAppearance()
@@ -46,6 +47,19 @@ export const MenuBarPanel = () => {
     .filter(({ date }) => Number.isFinite(date.getTime()))
     .sort((a, b) => a.date.getTime() - b.date.getTime())
 
+  const selectDay = (date: Date) => {
+    setSelectedDate(date)
+
+    const match = datedMilestones.find(
+      ({ date: milestoneDate }) =>
+        milestoneDate.toDateString() === date.toDateString(),
+    )
+
+    if (match) {
+      void openMilestone(match.milestone.id)
+    }
+  }
+
   const milestoneDates = datedMilestones.map(({ date }) => date)
 
   const selectedMilestones = datedMilestones.filter(
@@ -64,6 +78,16 @@ export const MenuBarPanel = () => {
     }
   }
 
+  const openMilestone = async (id: number) => {
+    setActionError(null)
+
+    try {
+      await Events.Emit("ui:focus-milestone", id)
+    } catch (error) {
+      setActionError(error instanceof Error ? error.message : String(error))
+    }
+  }
+
   return (
     <main className="flex flex-col h-dvh gap-3 overflow-y-auto bg-solara-bg p-5 text-solara-foreground">
       <h1 className="font-heading text-lg font-bold text-solara-accent">
@@ -74,7 +98,7 @@ export const MenuBarPanel = () => {
         mode="single"
         required
         selected={selectedDate}
-        onSelect={setSelectedDate}
+        onSelect={selectDay}
         fixedWeeks
         showOutsideDays
         navLayout="around"

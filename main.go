@@ -28,6 +28,7 @@ func init() {
 	application.RegisterEvent[struct{}]("ui:open-main")
 	application.RegisterEvent[struct{}]("ui:open-settings")
 	application.RegisterEvent[struct{}]("ui:quit")
+	application.RegisterEvent[uint]("ui:focus-milestone")
 }
 
 // main function serves as the application's entry point. It initializes the application, creates a window,
@@ -173,9 +174,8 @@ func main() {
 		mainWindow.Hide()
 	})
 
-	app.Event.On("ui:open-main", func(_ *application.CustomEvent) {
-		application.InvokeAsync(func() {
-			panel.Hide()
+	showMainWindow := func() {
+		panel.Hide()
 			app.Show()
 			
 			if mainWindow.IsMinimised() {
@@ -184,7 +184,10 @@ func main() {
 	
 			mainWindow.Show()
 			mainWindow.Focus()
-		})
+	}
+
+	app.Event.On("ui:open-main", func(_ *application.CustomEvent) {
+		application.InvokeAsync(showMainWindow)
 	})
 
 	app.Event.On("ui:open-settings", func(_ *application.CustomEvent) {
@@ -197,6 +200,10 @@ func main() {
 
 	app.Event.On("ui:quit", func(_ *application.CustomEvent) {
 		app.Quit()
+	})
+
+	app.Event.On("ui:focus-milestone", func(_ *application.CustomEvent) {
+		application.InvokeAsync(showMainWindow)
 	})
 
 	// Create a goroutine that emits an event containing the current time every second.
