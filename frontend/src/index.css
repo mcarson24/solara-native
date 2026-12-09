@@ -93,3 +93,24 @@ body {
   color: var(--color-solara-muted);
   font-size: 12px;
 }
+
+.solara-calendar .has-milestone .rdp-day_button {
+  position: relative;
+}
+
+.solara-calendar .has-milestone .rdp-day_button::after {
+  content: "";
+  position: absolute;
+  bottom: 2px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background-color: var(--color-solara-accent);
+  pointer-events: none;
+}
+
+.solara-calendar .has-milestone.rdp_selected .rdp-day_button::after {
+  background-color: var(--color-solara-bg);
+}
