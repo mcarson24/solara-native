@@ -2,13 +2,17 @@ import React from "react"
 import ReactDOM from "react-dom/client"
 import App from "./App"
 import { Settings } from "./components/Settings"
+import { MenuBarPanel } from "./components/MenuBarPanel"
 
 import "./index.css"
 
-const isSettingsWindow = window.location.hash === "#/settings"
+const screens: Partial<Record<string, React.ReactNode>> = {
+  "#/settings": <Settings />,
+  "#/menubar": <MenuBarPanel />,
+}
 
 ReactDOM.createRoot(document.getElementById("root") as HTMLElement).render(
   <React.StrictMode>
-    {isSettingsWindow ? <Settings /> : <App />}
+    {screens[window.location.hash] ?? <App />}
   </React.StrictMode>,
 )
