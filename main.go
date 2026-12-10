@@ -7,6 +7,7 @@ import (
 	"time"
 
 	"github.com/wailsapp/wails/v3/pkg/application"
+	"github.com/wailsapp/wails/v3/pkg/events"
 )
 
 // Wails uses Go's `embed` package to embed the frontend files into the binary.
@@ -17,12 +18,19 @@ import (
 //go:embed all:frontend/dist
 var assets embed.FS
 
+//go:embed build/menubar-template.png
+var menuBarIcon []byte
+
 func init() {
 	// Register a custom event whose associated data type is string.
 	// This is not required, but the binding generator will pick up registered events
 	// and provide a strongly typed JS/TS API for them.
 	application.RegisterEvent[string]("time")
 	application.RegisterEvent[Settings]("settings:changed")
+	application.RegisterEvent[struct{}]("ui:open-main")
+	application.RegisterEvent[struct{}]("ui:open-settings")
+	application.RegisterEvent[struct{}]("ui:quit")
+	application.RegisterEvent[uint]("ui:focus-milestone")
 }
 
 // main function serves as the application's entry point. It initializes the application, creates a window,
@@ -49,9 +57,34 @@ func main() {
 			Handler: application.AssetFileServerFS(assets),
 		},
 		Mac: application.MacOptions{
-			ApplicationShouldTerminateAfterLastWindowClosed: true,
+			ApplicationShouldTerminateAfterLastWindowClosed: false,
 		},
 	})
+
+	tray := app.SystemTray.New()
+	tray.SetTemplateIcon(menuBarIcon)
+	tray.SetTooltip("Solara")
+
+	panel := app.Window.NewWithOptions(application.WebviewWindowOptions{
+		Name:					"menubar",
+		Title:					"Solara",
+		Width:					360,
+		Height:					520,
+		URL:					"/#/menubar",
+		Frameless: 				true,			
+		AlwaysOnTop: 			true,	
+		Hidden:					true,
+		DisableResize:			true,
+		HideOnEscape: 			true,		
+		HideOnFocusLost: 		true,	
+	})	
+
+	panel.RegisterHook(events.Common.WindowClosing, func(event *application.WindowEvent) {
+		panel.Hide()
+		event.Cancel()
+	})
+
+	tray.AttachWindow(panel).WindowOffset(5)
 
 	var mainWindow *application.WebviewWindow
 
@@ -76,11 +109,16 @@ func main() {
 		}
 
 		// Center the settings window on the main window.
-		x, y := mainWindow.Position()
-		window.SetPosition(
-			x + (mainWindow.Width() - window.Width()) / 2,
-			y + (mainWindow.Height() - window.Height()) / 2,
-		)
+		if mainWindow.IsVisible() && !mainWindow.IsMinimised() {
+			x, y := mainWindow.Position()
+
+			window.SetPosition(
+				x + (mainWindow.Width() - window.Width()) / 2,
+				y + (mainWindow.Height() - window.Height()) / 2,
+			)
+		} else {
+			window.Center()
+		}
 
 		window.Show()
 		window.Focus()
@@ -132,6 +170,44 @@ func main() {
 		BackgroundColour: application.NewRGB(6, 7, 15),
 		URL:              "/",
 	})
+
+	mainWindow.RegisterHook(events.Common.WindowClosing, func(event *application.WindowEvent) {
+		event.Cancel()
+		mainWindow.Hide()
+	})
+
+	showMainWindow := func() {
+		panel.Hide()
+			app.Show()
+			
+			if mainWindow.IsMinimised() {
+				mainWindow.UnMinimise()
+			}
+	
+			mainWindow.Show()
+			mainWindow.Focus()
+	}
+
+	app.Event.On("ui:open-main", func(_ *application.CustomEvent) {
+		application.InvokeAsync(showMainWindow)
+	})
+
+	app.Event.On("ui:open-settings", func(_ *application.CustomEvent) {
+		application.InvokeAsync(func() {
+			panel.Hide()
+			app.Show()
+			openSettings()
+		})
+	})
+
+	app.Event.On("ui:quit", func(_ *application.CustomEvent) {
+		app.Quit()
+	})
+
+	// Listen for focus-milesone event, open main window when it is emitted.
+	// app.Event.On("ui:focus-milestone", func(_ *application.CustomEvent) {
+	// 	application.InvokeAsync(showMainWindow)
+	// })
 
 	// Create a goroutine that emits an event containing the current time every second.
 	// The frontend can listen to this event and update the UI accordingly.
