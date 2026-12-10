@@ -41,6 +41,12 @@ body {
   font-family: var(--font-sans);
 }
 
+html.menubar-window,
+html.menubar-window body,
+html.menubar-window #root {
+  background: transparent;
+}
+
 :root {
   --lm-border-color: var(--color-solara-border);
   --lm-main-color-deep: var(--color-solara-accent);

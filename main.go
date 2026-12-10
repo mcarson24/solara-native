@@ -77,7 +77,17 @@ func main() {
 		DisableResize:			true,
 		HideOnEscape: 			true,		
 		HideOnFocusLost: 		true,	
+		Mac: application.MacWindow{
+			Backdrop: 				application.MacBackdropLiquidGlass,		
+			LiquidGlass: 			application.MacLiquidGlass{
+				Style:					application.LiquidGlassStyleAutomatic,
+				Material:				application.NSVisualEffectMaterialAppearanceBased,
+				CornerRadius: 			12,			
+			},
+		},
 	})	
+
+
 
 	panel.RegisterHook(events.Common.WindowClosing, func(event *application.WindowEvent) {
 		panel.Hide()

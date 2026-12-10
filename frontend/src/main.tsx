@@ -11,6 +11,11 @@ const screens: Partial<Record<string, React.ReactNode>> = {
   "#/menubar": <MenuBarPanel />,
 }
 
+document.documentElement.classList.toggle(
+  "menubar-window",
+  window.location.hash === "#/menubar",
+)
+
 ReactDOM.createRoot(document.getElementById("root") as HTMLElement).render(
   <React.StrictMode>
     {screens[window.location.hash] ?? <App />}
