@@ -96,14 +96,32 @@ func main() {
 
 	tray.AttachWindow(panel).WindowOffset(5)
 	panelActivation := &panelActivationController{
-		isVisible: panel.IsVisible,
+		isVisible: func() bool { return isPanelVisible(panel) },
 		isActive:  isApplicationActive,
-		activate:  activateApplication,
-		show:      tray.ShowWindow,
-		hide:      func() { panel.Hide() },
+		prepare: func() {
+			// Give AppKit a key-window candidate even when the main window is minimized.
+			setPanelOpacity(panel, 0)
+			tray.ShowWindow()
+		},
+		activate: activateApplication,
+		show: func() {
+			tray.ShowWindow()
+			setPanelOpacity(panel, 1)
+		},
+		hide: func() {
+			panel.Hide()
+			setPanelOpacity(panel, 1)
+		},
 	}
 	tray.OnClick(func() {
 		application.InvokeAsync(panelActivation.toggle)
+	})
+	panel.OnWindowEvent(events.Common.WindowLostFocus, func(*application.WindowEvent) {
+		application.InvokeAsync(func() {
+			if !panel.IsFocused() {
+				panelActivation.cancel()
+			}
+		})
 	})
 	app.Event.OnApplicationEvent(events.Mac.ApplicationDidBecomeActive, func(*application.ApplicationEvent) {
 		application.InvokeAsync(panelActivation.didBecomeActive)
