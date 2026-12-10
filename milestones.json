@@ -245,5 +245,15 @@
     "info": "Nine tenths of winter is complete. Only a little over a week remains until spring.",
     "icon": "ClockExclamationPoint",
     "pinned": false
+  },
+  {
+    "id": 28,
+    "type": "event",
+    "title": "Latest Sunrise",
+    "date": "2027-01-04T07:22:00",
+    "info": "Today marks the latest sunrise. The earliest sunrise this winter will be at 6:14AM right before DST starts.",
+    "image": "sunrise.jpg",
+    "icon": "Sunrise",
+    "pinned": false
   }
 ]
