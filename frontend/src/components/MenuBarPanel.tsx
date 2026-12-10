@@ -102,7 +102,7 @@ export const MenuBarPanel = () => {
   }
 
   return (
-    <main className="flex flex-col h-dvh gap-3 overflow-y-auto bg-transparent p-5 text-solara-foreground">
+    <main className="flex flex-col h-dvh gap-3 overflow-y-auto p-5 text-solara-foreground">
       <div className="flex justify-between px-2 pb-2 text-solara-accent border-b border-solara-border">
         <button
           className="font-heading p-3 -ml-2 py-2 text-lg font-bold hover:cursor-pointer"
