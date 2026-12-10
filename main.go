@@ -95,6 +95,26 @@ func main() {
 	})
 
 	tray.AttachWindow(panel).WindowOffset(5)
+	panelActivation := &panelActivationController{
+		isVisible: panel.IsVisible,
+		isActive:  isApplicationActive,
+		activate:  activateApplication,
+		show:      tray.ShowWindow,
+		hide:      func() { panel.Hide() },
+	}
+	tray.OnClick(func() {
+		application.InvokeAsync(panelActivation.toggle)
+	})
+	app.Event.OnApplicationEvent(events.Mac.ApplicationDidBecomeActive, func(*application.ApplicationEvent) {
+		application.InvokeAsync(panelActivation.didBecomeActive)
+	})
+	app.Event.OnApplicationEvent(events.Mac.ApplicationDidResignActive, func(*application.ApplicationEvent) {
+		application.InvokeAsync(func() {
+			if !isApplicationActive() {
+				panelActivation.cancel()
+			}
+		})
+	})
 
 	var mainWindow *application.WebviewWindow
 
@@ -187,6 +207,7 @@ func main() {
 	})
 
 	showMainWindow := func() {
+		panelActivation.cancel()
 		panel.Hide()
 			app.Show()
 			
@@ -204,6 +225,7 @@ func main() {
 
 	app.Event.On("ui:open-settings", func(_ *application.CustomEvent) {
 		application.InvokeAsync(func() {
+			panelActivation.cancel()
 			panel.Hide()
 			app.Show()
 			openSettings()
