@@ -69,7 +69,7 @@ func main() {
 		Name:					"menubar",
 		Title:					"Solara",
 		Width:					360,
-		Height:					560,
+		Height:					520,
 		URL:					"/#/menubar",
 		Frameless: 				true,			
 		AlwaysOnTop: 			true,	

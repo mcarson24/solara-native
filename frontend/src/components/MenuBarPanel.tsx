@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react"
 import { Events } from "@wailsio/runtime"
 import { DayPicker } from "@daypicker/react"
+import { PowerOff, Settings } from "lucide-react"
 import { useAppearance } from "../hooks/useThemeToggle"
 import { type Milestone } from "../../bindings/changeme"
 import { GetMilestones } from "../../bindings/changeme/milestonesservice"
@@ -102,9 +103,25 @@ export const MenuBarPanel = () => {
 
   return (
     <main className="flex flex-col h-dvh gap-3 overflow-y-auto bg-solara-bg p-5 text-solara-foreground">
-      <h1 className="font-heading text-lg font-bold text-solara-accent">
-        Solara
-      </h1>
+      <div className="flex justify-between px-2 pb-2 text-solara-accent border-b border-solara-border">
+        <button
+          className="font-heading p-3 -ml-2 py-2 text-lg font-bold hover:cursor-pointer"
+          onClick={() => void requestAction("ui:open-main")}
+        >
+          Solara
+        </button>
+        <div className="flex gap-4 items-center hover:*:color-solara-hover">
+          <button onClick={() => void requestAction("ui:open-settings")}>
+            <Settings
+              className="hover:color-solara-hover hover:cursor-pointer"
+              size={18}
+            />
+          </button>
+          <button onClick={() => void requestAction("ui:quit")}>
+            <PowerOff className="hover:cursor-pointer" size={18} />
+          </button>
+        </div>
+      </div>
       <DayPicker
         className="solara-calendar shrink-0"
         mode="single"
@@ -116,11 +133,6 @@ export const MenuBarPanel = () => {
         navLayout="around"
         modifiers={{ milestone: milestoneDates }}
         modifiersClassNames={{ milestone: "has-milestone" }}
-        footer={`Selected: ${selectedDate.toLocaleString(undefined, {
-          month: "short",
-          day: "numeric",
-          year: "numeric",
-        })}`}
       />
 
       <section
@@ -128,11 +140,7 @@ export const MenuBarPanel = () => {
         className="flex flex-col gap-3 border-t border-solara-border pt-3"
       >
         <h2 id="selected-milestone-heading" className="text-sm font-semibold">
-          Milestones on{" "}
-          {selectedDate.toLocaleDateString(undefined, {
-            month: "short",
-            day: "numeric",
-          })}
+          {moment(selectedDate).format("MMMM Do")}
         </h2>
 
         {selectedMilestones && loading ? (
@@ -153,7 +161,7 @@ export const MenuBarPanel = () => {
                 The next milestone is on:
                 <button
                   type="button"
-                  className="ml-auto rounded-lg px-3 py-2 text-xs text-solara-muted hover:bg-solara-hover hover:cursor-pointer"
+                  className="ml-2 rounded-lg px-3 py-2 text-xs text-solara-muted hover:bg-solara-hover hover:cursor-pointer"
                   onClick={() => void selectDay(nextMilestone)}
                 >
                   {moment(nextMilestone).format("MMM Do")}
@@ -166,7 +174,7 @@ export const MenuBarPanel = () => {
             {selectedMilestones.map(({ milestone, date }) => (
               <li
                 key={milestone.id}
-                className="flex flex-col gap-1 rounded-lg bg-solara surface p-3"
+                className="flex flex-col gap-1 rounded-lg bg-solara surface py-1"
               >
                 <h3 className="text-sm font-semibold text-solara-accent">
                   {milestone.title}
@@ -192,35 +200,13 @@ export const MenuBarPanel = () => {
         </p>
       )}
 
-      <footer className="flex items-center shrink-0 gap-2 border-t border-solara-border pt-3">
-        <button
-          type="button"
-          className="rounded-lg px-3 py-2 text-sm font-semibold text-solara-accent hover:bg-solara-hover hover:cursor-pointer"
-          onClick={() => void requestAction("ui:open-main")}
-        >
-          Open Solara
-        </button>
-        <button
-          type="button"
-          className="rounded-lg px-3 py-2 text-xs text-solara-muted hover:bg-solara-hover hover:cursor-pointer"
-          onClick={() => void requestAction("ui:open-settings")}
-        >
-          Settings
-        </button>
-        <button
-          type="button"
-          className="ml-auto rounded-lg px-3 py-2 text-xs text-solara-muted hover:solara-hover hover:cursor-pointer"
-          onClick={() => void requestAction("ui:quit")}
-        >
-          Quit
-        </button>
-
-        {actionError && (
+      {actionError && (
+        <footer className="flex items-center shrink-0 gap-2 border-t border-solara-border pt-3">
           <p role="alert" className="text-xs text-solara-accent">
             Unable to send action: {actionError}
           </p>
-        )}
-      </footer>
+        </footer>
+      )}
     </main>
   )
 }
