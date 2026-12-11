@@ -68,17 +68,6 @@ export const MenuBarPanel = () => {
     ({ date }) => date.toDateString() === selectedDate.toDateString(),
   )
 
-  const findNextMilestone = (day: Date) => {
-    const nextMilestone = datedMilestones.find(
-      ({ date }) => date.getTime() >= new Date().getTime(),
-    )
-
-    if (nextMilestone === undefined) return null
-    return nextMilestone.date
-  }
-
-  const nextMilestone = findNextMilestone(selectedDate)
-
   const requestAction = async (
     action: "ui:open-main" | "ui:open-settings" | "ui:quit",
   ) => {
@@ -139,12 +128,8 @@ export const MenuBarPanel = () => {
         aria-labelledby="selected-milesetone-heading"
         className="flex flex-col gap-3 border-t border-solara-border pt-3"
       >
-        <h2 id="selected-milestone-heading" className="text-sm font-semibold">
-          {moment(selectedDate).format("MMMM Do")}
-        </h2>
-
         {selectedMilestones && loading ? (
-          <p role="status" className="text-sm text-solara-muted">
+          <p role="status" className="text-sm">
             Loading Milestones...
           </p>
         ) : milestoneError ? (
@@ -152,23 +137,9 @@ export const MenuBarPanel = () => {
             Unable to load milestones: {milestoneError}
           </p>
         ) : selectedMilestones.length === 0 ? (
-          <>
-            <p className="text-sm text-solara-muted">
-              No milestones on this day.
-            </p>
-            {nextMilestone && (
-              <div className="text-xs text-solara-muted">
-                The next milestone is on:
-                <button
-                  type="button"
-                  className="ml-2 rounded-lg px-3 py-2 text-xs text-solara-muted hover:bg-solara-hover hover:cursor-pointer"
-                  onClick={() => void selectDay(nextMilestone)}
-                >
-                  {moment(nextMilestone).format("MMM Do")}
-                </button>
-              </div>
-            )}
-          </>
+          <p className="text-sm">
+            No milestones on {moment(selectedDate).format("MMMM Do")}.
+          </p>
         ) : (
           <ul className="flex flex-col gap-3">
             {selectedMilestones.map(({ milestone, date }) => (
@@ -176,18 +147,15 @@ export const MenuBarPanel = () => {
                 key={milestone.id}
                 className="flex flex-col gap-1 rounded-lg bg-solara surface py-1"
               >
-                <h3 className="text-sm font-semibold text-solara-accent">
-                  {milestone.title}
-                </h3>
-                <p className="text-xs text-solara-muted">
-                  {date.toLocaleDateString(undefined, {
-                    hour: "numeric",
-                    minute: "2-digit",
-                  })}
-                </p>
-                <p className="text-xs leading-relaxed text-solara-muted">
-                  {milestone.info}
-                </p>
+                <div className="flex flex-row items-center justify-between">
+                  <h3 className="text-sm font-semibold text-solara-accent">
+                    {milestone.title}
+                  </h3>
+                  <p className="text-xs text-solara-muted">
+                    {moment(date).format("MMM. Do h:mmA")}
+                  </p>
+                </div>
+                <p className="text-xs leading-relaxed">{milestone.info}</p>
               </li>
             ))}
           </ul>

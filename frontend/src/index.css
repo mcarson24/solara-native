@@ -108,7 +108,7 @@ html.menubar-window #root {
 .solara-calendar .has-milestone .rdp-day_button::after {
   content: "";
   position: absolute;
-  bottom: 2px;
+  bottom: 0px;
   left: 50%;
   transform: translateX(-50%);
   width: 6px;
@@ -118,6 +118,6 @@ html.menubar-window #root {
   pointer-events: none;
 }
 
-.solara-calendar .has-milestone.rdp_selected .rdp-day_button::after {
+.solara-calendar .has-milestone.rdp-selected .rdp-day_button::after {
   background-color: var(--color-solara-bg);
 }
