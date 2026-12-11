@@ -7,6 +7,7 @@ import { type Milestone } from "../../bindings/changeme"
 import { GetMilestones } from "../../bindings/changeme/milestonesservice"
 import "../../bindings/events"
 import moment from "moment"
+import Countdown from "react-countdown"
 
 export const MenuBarPanel = () => {
   const { error: appearanceError } = useAppearance()
@@ -68,6 +69,16 @@ export const MenuBarPanel = () => {
     ({ date }) => date.toDateString() === selectedDate.toDateString(),
   )
 
+  const getNextMilestoneDate = (day: Date) => {
+    const nextMilestone = datedMilestones.find(
+      ({ date }) => date.getTime() >= new Date().getTime(),
+    )
+
+    if (nextMilestone === undefined) return null
+
+    return nextMilestone.date
+  }
+
   const requestAction = async (
     action: "ui:open-main" | "ui:open-settings" | "ui:quit",
   ) => {
@@ -126,7 +137,7 @@ export const MenuBarPanel = () => {
 
       <section
         aria-labelledby="selected-milesetone-heading"
-        className="flex flex-col gap-3 border-t border-solara-border pt-3"
+        className="flex flex-1 flex-col gap-3 border-t border-solara-border pt-3"
       >
         {selectedMilestones && loading ? (
           <p role="status" className="text-sm">
@@ -137,9 +148,18 @@ export const MenuBarPanel = () => {
             Unable to load milestones: {milestoneError}
           </p>
         ) : selectedMilestones.length === 0 ? (
-          <p className="text-sm">
-            No milestones on {moment(selectedDate).format("MMMM Do")}.
-          </p>
+          <div className="flex flex-1 flex-col">
+            <p className="flex-none text-sm mb-4">
+              No milestones on {moment(selectedDate).format("MMMM Do")}.
+            </p>
+            <p className="text-xs text-solara-muted">
+              Next milestone in{" "}
+              <Countdown
+                date={getNextMilestoneDate(new Date()) ?? new Date()}
+              />
+              .
+            </p>
+          </div>
         ) : (
           <ul className="flex flex-col gap-3">
             {selectedMilestones.map(({ milestone, date }) => (
