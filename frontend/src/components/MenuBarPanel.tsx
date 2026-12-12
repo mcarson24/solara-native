@@ -5,8 +5,9 @@ import { PowerOff, Settings } from "lucide-react"
 import { useAppearance } from "../hooks/useThemeToggle"
 import { type Milestone } from "../../bindings/changeme"
 import { GetMilestones } from "../../bindings/changeme/milestonesservice"
-import "../../bindings/events"
+import { MenuBarCountdownRenderer } from "./Countdown"
 import moment from "moment"
+import "../../bindings/events"
 import Countdown from "react-countdown"
 
 export const MenuBarPanel = () => {
@@ -152,13 +153,10 @@ export const MenuBarPanel = () => {
             <p className="flex-none text-sm mb-4">
               No milestones on {moment(selectedDate).format("MMMM Do")}.
             </p>
-            <p className="text-xs text-solara-muted">
-              Next milestone in{" "}
-              <Countdown
-                date={getNextMilestoneDate(new Date()) ?? new Date()}
-              />
-              .
-            </p>
+            <Countdown
+              renderer={MenuBarCountdownRenderer}
+              date={getNextMilestoneDate(new Date()) ?? new Date()}
+            />
           </div>
         ) : (
           <ul className="flex flex-col gap-3">
