@@ -52,6 +52,7 @@ func main() {
 		Services: []application.Service{
 			application.NewService(&MilestonesService{}),
 			application.NewService(settingsService),
+			application.NewService(&SunTimesService{}),
 		},
 		Assets: application.AssetOptions{
 			Handler: application.AssetFileServerFS(assets),
@@ -69,7 +70,7 @@ func main() {
 		Name:					"menubar",
 		Title:					"Solara",
 		Width:					360,
-		Height:					500,
+		Height:					540,
 		URL:					"/#/menubar",
 		Frameless: 				true,			
 		AlwaysOnTop: 			true,	

@@ -94,7 +94,7 @@ export const MenuBarCountdown = ({
   minutes,
   seconds,
 }: CountdownRendererProps) => (
-  <p className="text-xs text-solara-muted">
+  <p className="text-xs">
     The next milestone is in{" "}
     {days >= 1 ? (
       <>

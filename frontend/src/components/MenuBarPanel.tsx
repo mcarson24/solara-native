@@ -1,9 +1,10 @@
 import { useEffect, useState } from "react"
 import { Events } from "@wailsio/runtime"
 import { DayPicker } from "@daypicker/react"
-import { PowerOff, Settings } from "lucide-react"
+import { PowerOff, Settings, Sunrise, Sunset } from "lucide-react"
 import { useAppearance } from "../hooks/useThemeToggle"
-import { type Milestone } from "../../bindings/changeme"
+import { type Milestone, type SunTimeData } from "../../bindings/changeme"
+import { SunTimesOn } from "../../bindings/changeme/suntimesservice"
 import { GetMilestones } from "../../bindings/changeme/milestonesservice"
 import { MenuBarCountdownRenderer } from "./Countdown"
 import moment from "moment"
@@ -14,10 +15,41 @@ export const MenuBarPanel = () => {
   const { error: appearanceError } = useAppearance()
   const [selectedDate, setSelectedDate] = useState<Date>(() => new Date())
 
+  const [sunTimes, setSunTimes] = useState<SunTimeData | null>(null)
+  const [sunTimesError, setSunTimesError] = useState<string | null>(null)
+  const [sunTimesLoading, setSunTimesLoading] = useState<boolean>(false)
+
   const [milestones, setMilestones] = useState<Milestone[]>([])
   const [loading, setLoading] = useState(true)
   const [milestoneError, setMilestoneError] = useState<string | null>(null)
   const [actionError, setActionError] = useState<string | null>(null)
+
+  const selectedDateFormatted = moment(selectedDate).format("YYYY-MM-DD")
+
+  useEffect(() => {
+    let active = true
+
+    setSunTimes(null)
+    setSunTimesError(null)
+    setSunTimesLoading(true)
+
+    const fetchSunTimes = async () => {
+      try {
+        const sunTimes = await SunTimesOn(selectedDateFormatted.toString())
+        if (active) setSunTimes(sunTimes)
+      } catch (error) {
+        if (active) {
+          setSunTimesError(
+            error instanceof Error ? error.message : String(error),
+          )
+          console.error(error instanceof Error ? error.message : String(error))
+        }
+      } finally {
+        if (active) setSunTimesLoading(false)
+      }
+    }
+    void fetchSunTimes()
+  }, [selectedDateFormatted])
 
   useEffect(() => {
     let active = true
@@ -150,9 +182,14 @@ export const MenuBarPanel = () => {
           </p>
         ) : selectedMilestones.length === 0 ? (
           <div className="flex flex-1 flex-col">
-            <p className="flex-none text-sm mb-4">
-              No milestones on {moment(selectedDate).format("MMMM Do")}.
-            </p>
+            <div className="flex flex-row items-center justify-between">
+              <h3 className="text-sm mb-2 font-semibold text-solara-accent">
+                No milestones
+              </h3>
+              <p className="text-xs text-solara-muted">
+                {moment(selectedDate).format("MMM. Do")}
+              </p>
+            </div>
             <Countdown
               renderer={MenuBarCountdownRenderer}
               date={getNextMilestoneDate(new Date()) ?? new Date()}
@@ -178,6 +215,46 @@ export const MenuBarPanel = () => {
             ))}
           </ul>
         )}
+        <div>
+          <p className="flex-none text-xs text-solara-muted">
+            {sunTimesLoading ? (
+              "Loading sunrise and sunset times"
+            ) : sunTimesError ? (
+              "Times unavailable"
+            ) : sunTimes ? (
+              <div className="flex flex-col">
+                <div className="flex flex-row justify-around mb-2">
+                  <p className="flex flex-row items-center text-xs text-solara-muted">
+                    <Sunrise height={18} width={18} />
+                    <span className="ml-2">
+                      {new Intl.DateTimeFormat("en-us", {
+                        hour: "numeric",
+                        minute: "2-digit",
+                        timeZone: "America/New_York",
+                      }).format(new Date(sunTimes.sunrise))}
+                    </span>
+                  </p>
+                  <span className="flex flex-row text-xs text-solara-muted">
+                    <Sunset height={18} width={18} />
+                    {new Intl.DateTimeFormat("en-us", {
+                      hour: "numeric",
+                      minute: "2-digit",
+                      timeZone: "America/New_York",
+                    }).format(new Date(sunTimes.sunset))}
+                  </span>
+                </div>
+                <a
+                  href="https://sunrise-sunset.org/"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="text-xs text-solara-muted underline text-end"
+                >
+                  Times by Sunrise-Sunset.org
+                </a>
+              </div>
+            ) : null}
+          </p>
+        </div>
       </section>
 
       {appearanceError && (

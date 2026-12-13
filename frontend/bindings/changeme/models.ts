@@ -16,3 +16,8 @@ export interface Settings {
     "appearance": string;
     "pinnedMilestoneIds": number[] | null;
 }
+
+export interface SunTimeData {
+    "sunrise": string;
+    "sunset": string;
+}
