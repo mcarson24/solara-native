@@ -3,12 +3,15 @@
 
 import * as MilestonesService from "./milestonesservice.js";
 import * as SettingsService from "./settingsservice.js";
+import * as SunTimesService from "./suntimesservice.js";
 export {
     MilestonesService,
-    SettingsService
+    SettingsService,
+    SunTimesService
 };
 
 export type {
     Milestone,
-    Settings
+    Settings,
+    SunTimeData
 } from "./models.js";

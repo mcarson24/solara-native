@@ -52,6 +52,7 @@ func main() {
 		Services: []application.Service{
 			application.NewService(&MilestonesService{}),
 			application.NewService(settingsService),
+			application.NewService(&SunTimesService{}),
 		},
 		Assets: application.AssetOptions{
 			Handler: application.AssetFileServerFS(assets),
@@ -69,7 +70,7 @@ func main() {
 		Name:					"menubar",
 		Title:					"Solara",
 		Width:					360,
-		Height:					500,
+		Height:					520,
 		URL:					"/#/menubar",
 		Frameless: 				true,			
 		AlwaysOnTop: 			true,	
@@ -87,14 +88,13 @@ func main() {
 		},
 	})	
 
-
-
 	panel.RegisterHook(events.Common.WindowClosing, func(event *application.WindowEvent) {
 		panel.Hide()
 		event.Cancel()
 	})
-
+	
 	tray.AttachWindow(panel).WindowOffset(5)
+
 	panelActivation := &panelActivationController{
 		isVisible: func() bool { return isPanelVisible(panel) },
 		isActive:  isApplicationActive,
