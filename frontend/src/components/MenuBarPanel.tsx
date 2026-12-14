@@ -13,7 +13,17 @@ import Countdown from "react-countdown"
 
 export const MenuBarPanel = () => {
   const { error: appearanceError } = useAppearance()
-  const [selectedDate, setSelectedDate] = useState<Date>(() => new Date())
+
+  const dateRangeStart = new Date(2026, 11, 1)
+  const dateRangeEnd = new Date(2027, 2, 31)
+  const [selectedDate, setSelectedDate] = useState<Date>(() => {
+    const today = new Date()
+
+    if (today < dateRangeStart) return new Date(dateRangeStart)
+    if (today > dateRangeEnd) return new Date(dateRangeEnd)
+
+    return today
+  })
 
   const [sunTimes, setSunTimes] = useState<SunTimeData | null>(null)
   const [sunTimesError, setSunTimesError] = useState<string | null>(null)
@@ -164,6 +174,10 @@ export const MenuBarPanel = () => {
         fixedWeeks
         showOutsideDays
         navLayout="around"
+        startMonth={dateRangeStart}
+        endMonth={dateRangeEnd}
+        hidden={[{ before: dateRangeStart }, { after: dateRangeEnd }]}
+        disabled={[{ before: dateRangeStart }, { after: dateRangeEnd }]}
         modifiers={{ milestone: milestoneDates }}
         modifiersClassNames={{ milestone: "has-milestone" }}
       />
@@ -222,37 +236,35 @@ export const MenuBarPanel = () => {
             ) : sunTimesError ? (
               "Times unavailable"
             ) : sunTimes ? (
-              <div className="flex flex-col">
-                <div className="flex flex-row justify-between items-center mb-2">
-                  <p className="flex flex-row items-center text-xs text-solara-muted">
-                    <Sunrise height={18} width={18} />
-                    <span className="mx-2">
-                      {new Intl.DateTimeFormat("en-us", {
-                        hour: "numeric",
-                        minute: "2-digit",
-                        timeZone: "America/New_York",
-                      }).format(new Date(sunTimes.sunrise))}
-                    </span>
-                    <Sunset height={18} width={18} />
-                    <span className="flex flex-row ml-2 text-xs text-solara-muted">
-                      {new Intl.DateTimeFormat("en-us", {
-                        hour: "numeric",
-                        minute: "2-digit",
-                        timeZone: "America/New_York",
-                      }).format(new Date(sunTimes.sunset))}
-                    </span>
-                  </p>
-                  <div>
-                    from{" "}
-                    <a
-                      href="https://sunrise-sunset.org/"
-                      target="_blank"
-                      rel="noreferrer"
-                      className="underline"
-                    >
-                      Sunrise-Sunset.org
-                    </a>
-                  </div>
+              <div className="flex flex-row justify-between items-center">
+                <p className="flex flex-row items-center text-xs text-solara-muted">
+                  <Sunrise height={18} width={18} />
+                  <span className="mx-2">
+                    {new Intl.DateTimeFormat("en-us", {
+                      hour: "numeric",
+                      minute: "2-digit",
+                      timeZone: "America/New_York",
+                    }).format(new Date(sunTimes.sunrise))}
+                  </span>
+                  <Sunset height={18} width={18} />
+                  <span className="flex flex-row ml-2 text-xs text-solara-muted">
+                    {new Intl.DateTimeFormat("en-us", {
+                      hour: "numeric",
+                      minute: "2-digit",
+                      timeZone: "America/New_York",
+                    }).format(new Date(sunTimes.sunset))}
+                  </span>
+                </p>
+                <div>
+                  from{" "}
+                  <a
+                    href="https://sunrise-sunset.org/"
+                    target="_blank"
+                    rel="noreferrer"
+                    className="underline"
+                  >
+                    Sunrise-Sunset.org
+                  </a>
                 </div>
               </div>
             ) : null}
