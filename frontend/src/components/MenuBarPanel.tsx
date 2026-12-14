@@ -4,7 +4,7 @@ import { DayPicker } from "@daypicker/react"
 import { PowerOff, Settings, Sunrise, Sunset } from "lucide-react"
 import { useAppearance } from "../hooks/useThemeToggle"
 import { type Milestone, type SunTimeData } from "../../bindings/changeme"
-import { SunTimesOn } from "../../bindings/changeme/suntimesservice"
+import { SunTimesBetween } from "../../bindings/changeme/suntimesservice"
 import { GetMilestones } from "../../bindings/changeme/milestonesservice"
 import { MenuBarCountdownRenderer } from "./Countdown"
 import moment from "moment"
@@ -25,7 +25,9 @@ export const MenuBarPanel = () => {
     return today
   })
 
-  const [sunTimes, setSunTimes] = useState<SunTimeData | null>(null)
+  const [sunTimesByDate, setSunTimesByDate] = useState<
+    Partial<Record<string, SunTimeData>>
+  >({})
   const [sunTimesError, setSunTimesError] = useState<string | null>(null)
   const [sunTimesLoading, setSunTimesLoading] = useState<boolean>(false)
 
@@ -35,18 +37,22 @@ export const MenuBarPanel = () => {
   const [actionError, setActionError] = useState<string | null>(null)
 
   const selectedDateFormatted = moment(selectedDate).format("YYYY-MM-DD")
+  const formattedStartDate = moment(dateRangeStart).format("YYYY-MM-DD")
+  const formattedEndDate = moment(dateRangeEnd).format("YYYY-MM-DD")
+
+  const sunTimes = sunTimesByDate[selectedDateFormatted] ?? null
 
   useEffect(() => {
     let active = true
 
-    setSunTimes(null)
+    setSunTimesByDate({})
     setSunTimesError(null)
     setSunTimesLoading(true)
 
     const fetchSunTimes = async () => {
       try {
-        const sunTimes = await SunTimesOn(selectedDateFormatted.toString())
-        if (active) setSunTimes(sunTimes)
+        const data = await SunTimesBetween(formattedStartDate, formattedEndDate)
+        if (active) setSunTimesByDate(data ?? {})
       } catch (error) {
         if (active) {
           setSunTimesError(
@@ -59,7 +65,11 @@ export const MenuBarPanel = () => {
       }
     }
     void fetchSunTimes()
-  }, [selectedDateFormatted])
+
+    return () => {
+      active = false
+    }
+  }, [formattedStartDate, formattedEndDate])
 
   useEffect(() => {
     let active = true
