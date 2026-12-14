@@ -88,14 +88,13 @@ func main() {
 		},
 	})	
 
-
-
 	panel.RegisterHook(events.Common.WindowClosing, func(event *application.WindowEvent) {
 		panel.Hide()
 		event.Cancel()
 	})
-
+	
 	tray.AttachWindow(panel).WindowOffset(5)
+
 	panelActivation := &panelActivationController{
 		isVisible: func() bool { return isPanelVisible(panel) },
 		isActive:  isApplicationActive,

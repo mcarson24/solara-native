@@ -218,39 +218,42 @@ export const MenuBarPanel = () => {
         <div>
           <p className="flex-none text-xs text-solara-muted">
             {sunTimesLoading ? (
-              "Loading sunrise and sunset times"
+              "Grabbing sunrise and sunset times..."
             ) : sunTimesError ? (
               "Times unavailable"
             ) : sunTimes ? (
               <div className="flex flex-col">
-                <div className="flex flex-row justify-around mb-2">
+                <div className="flex flex-row justify-between items-center mb-2">
                   <p className="flex flex-row items-center text-xs text-solara-muted">
                     <Sunrise height={18} width={18} />
-                    <span className="ml-2">
+                    <span className="mx-2">
                       {new Intl.DateTimeFormat("en-us", {
                         hour: "numeric",
                         minute: "2-digit",
                         timeZone: "America/New_York",
                       }).format(new Date(sunTimes.sunrise))}
                     </span>
-                  </p>
-                  <span className="flex flex-row text-xs text-solara-muted">
                     <Sunset height={18} width={18} />
-                    {new Intl.DateTimeFormat("en-us", {
-                      hour: "numeric",
-                      minute: "2-digit",
-                      timeZone: "America/New_York",
-                    }).format(new Date(sunTimes.sunset))}
-                  </span>
+                    <span className="flex flex-row ml-2 text-xs text-solara-muted">
+                      {new Intl.DateTimeFormat("en-us", {
+                        hour: "numeric",
+                        minute: "2-digit",
+                        timeZone: "America/New_York",
+                      }).format(new Date(sunTimes.sunset))}
+                    </span>
+                  </p>
+                  <div>
+                    from{" "}
+                    <a
+                      href="https://sunrise-sunset.org/"
+                      target="_blank"
+                      rel="noreferrer"
+                      className="underline"
+                    >
+                      Sunrise-Sunset.org
+                    </a>
+                  </div>
                 </div>
-                <a
-                  href="https://sunrise-sunset.org/"
-                  target="_blank"
-                  rel="noreferrer"
-                  className="text-xs text-solara-muted underline text-end"
-                >
-                  Times by Sunrise-Sunset.org
-                </a>
               </div>
             ) : null}
           </p>
