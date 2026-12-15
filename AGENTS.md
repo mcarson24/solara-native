@@ -1,5 +1,25 @@
 # Project Conventions
 
+## Scope and Clarification
+
+- Before a nontrivial refactor, identify uncertainties that materially affect scope, behavior, dependencies, or complexity.
+- Before implementing, interview the user about any uncertainties affecting scope or complexity. Recommend the simplest defaults, then wait for agreement.
+- Ask up to three focused questions about those uncertainties before proposing an implementation. If there are no material uncertainties, state the understood scope rather than inventing questions.
+- Distinguish required changes from optional improvements. Do not silently include optional work.
+- State what will change, what will remain unchanged, and what is explicitly out of scope.
+
+## Simplicity
+
+- Default to the smallest direct implementation that meets the request.
+- Follow user-provided examples as architectural guidance, not merely API demonstrations.
+- Ask before introducing new architectural layers, generic infrastructure, or additional behavior such as caching, retries, and automatic recovery.
+
+## Approval Checkpoints
+
+- For architectural refactors, present the simplest approach and its limitations before editing code, and wait for agreement.
+- If implementation requires substantially more complexity than agreed, stop and discuss it rather than expanding the solution.
+- Proceed directly on small, unambiguous fixes; do not turn every task into an interview.
+
 ## Layout and Spacing
 
 - Prefer using tailwindcss and its utility classes over custom css where it makes sense.
