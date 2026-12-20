@@ -11,10 +11,8 @@ export default () => {
     focusedMilestone,
     orderedMilestones,
     focusMilestone,
-    togglePinned,
     loading,
     error,
-    pinError,
   } = useMilestones()
   const { error: appearanceError } = useAppearance()
 
@@ -38,12 +36,6 @@ export default () => {
               Unable to load appearance: {appearanceError}
             </p>
           )}
-          {pinError && (
-            <p role="alert" className="mb-4 text-sm text-solara-accent">
-              Unable to save pinned milestones: {pinError}
-            </p>
-          )}
-
           {loading ? (
             <p role="status" className="text-solara-muted">
               Loading milestones…
@@ -78,7 +70,6 @@ export default () => {
         {!loading && error == null && focusedMilestone && (
           <MilestoneList
             milestones={orderedMilestones}
-            onTogglePinned={togglePinned}
             onUpdateFocusMilestone={focusMilestone}
             focusedMilestoneId={focusedMilestone.id}
           />

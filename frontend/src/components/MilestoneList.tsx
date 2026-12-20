@@ -5,7 +5,6 @@ import { type Milestone } from "../../bindings/changeme"
 
 type MilestoneListProps = {
   milestones: Milestone[]
-  onTogglePinned: (id: number) => void
   onUpdateFocusMilestone: (milestone: Milestone) => void
   focusedMilestoneId: number
 }
@@ -14,7 +13,6 @@ const PAGE_SIZE = 4
 
 export const MilestoneList = ({
   milestones,
-  onTogglePinned,
   onUpdateFocusMilestone,
   focusedMilestoneId,
 }: MilestoneListProps) => {
@@ -124,7 +122,6 @@ export const MilestoneList = ({
             >
               <MilestoneCard
                 milestone={milestone}
-                onTogglePinned={onTogglePinned}
                 onUpdateFocusMilestone={onUpdateFocusMilestone}
                 focusedMilestone={milestone.id === focusedMilestoneId}
               />

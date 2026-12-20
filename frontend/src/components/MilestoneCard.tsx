@@ -5,19 +5,16 @@ import moment from "moment"
 
 type MilestoneCardProps = {
   milestone: Milestone
-  onTogglePinned: (id: number) => void
   onUpdateFocusMilestone: (milestone: Milestone) => void
   focusedMilestone: boolean
 }
 
 export const MilestoneCard = ({
   milestone,
-  onTogglePinned,
   onUpdateFocusMilestone,
   focusedMilestone,
 }: MilestoneCardProps) => {
   const Icon = MilestoneIcon({ icon: milestone.icon })
-  const PinIcon = milestone.pinned ? PinOff : Pin
 
   const achieved = new Date(milestone.date).getTime() <= Date.now()
 
@@ -56,15 +53,6 @@ export const MilestoneCard = ({
           size={12}
           aria-hidden="true"
         />
-      </button>
-      <button
-        type="button"
-        aria-label={`${milestone.pinned ? "Unpin" : "Pin"} ${milestone.title}`}
-        aria-pressed={milestone.pinned}
-        onClick={() => onTogglePinned(milestone.id)}
-        className={`absolute top-1/2 flex h-7 w-7 -translate-y-1/2 cursor-pointer items-center justify-center rounded hover:bg-solara-hover focus-visible:outline-2 focus-visible:outline-solara-accent ${focusedMilestone ? "right-7" : "right-2"} ${milestone.pinned ? "text-solara-accent" : "text-solara-muted"} ${milestone.pinned && !focusedMilestone ? "" : "opacity-0 group-hover/row:opacity-100 group-focus-within/row:opacity-100 [@media(hover:none)]:opacity-100"}`}
-      >
-        <PinIcon className="h-3 w-3" />
       </button>
     </article>
   )
