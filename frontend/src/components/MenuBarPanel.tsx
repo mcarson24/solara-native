@@ -1,15 +1,18 @@
 import { useEffect, useState } from "react"
-import { Events } from "@wailsio/runtime"
 import { DayPicker } from "@daypicker/react"
+import { Events } from "@wailsio/runtime"
 import { PowerOff, Settings, Sunrise, Sunset } from "lucide-react"
-import { useAppearance } from "../hooks/useThemeToggle"
-import { type Milestone, type SunTimeData } from "../../bindings/changeme"
-import { SunTimesBetween } from "../../bindings/changeme/suntimesservice"
-import { GetMilestones } from "../../bindings/changeme/milestonesservice"
-import { MenuBarCountdownRenderer } from "./Countdown"
 import moment from "moment"
-import "../../bindings/events"
 import Countdown from "react-countdown"
+
+import { type Milestone, type SunTimeData } from "../../bindings/changeme"
+import { GetMilestones } from "../../bindings/changeme/milestonesservice"
+import { SunTimesBetween } from "../../bindings/changeme/suntimesservice"
+import { useAppearance } from "../hooks/useThemeToggle"
+
+import { MenuBarCountdownRenderer } from "./Countdown"
+
+import "../../bindings/events"
 
 export const MenuBarPanel = () => {
   const { error: appearanceError } = useAppearance()

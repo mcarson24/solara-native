@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react"
-import { getWinterProgress } from "../utils/winterProgress"
-import { type Milestone } from "../../bindings/changeme"
 import moment from "moment"
+
+import { type Milestone } from "../../bindings/changeme"
+import { getWinterProgress } from "../utils/winterProgress"
 
 type WinterProgressProps = {
   milestones: Milestone[]

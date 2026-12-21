@@ -1,8 +1,10 @@
-import Countdown from "react-countdown"
-import { type Milestone } from "../../bindings/changeme"
-import { MilestoneIcon } from "./MilestoneIcon"
-import { CountdownRenderer, type CountdownRendererProps } from "./Countdown"
 import moment from "moment"
+import Countdown from "react-countdown"
+
+import { type Milestone } from "../../bindings/changeme"
+
+import { CountdownRenderer, type CountdownRendererProps } from "./Countdown"
+import { MilestoneIcon } from "./MilestoneIcon"
 
 const milestoneImages = import.meta.glob<string>("../assets/milestones/*.jpg", {
   eager: true,

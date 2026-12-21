@@ -1,15 +1,15 @@
 import {
   ClockExclamationPoint,
-  Leaf,
   Heart,
+  Leaf,
+  type LucideIcon,
   RotateCwClock,
+  Sprout,
   Sun,
   Sunrise,
   Sunset,
-  Sprout,
-  Trees,
   ThermometerSnowflake,
-  type LucideIcon,
+  Trees,
 } from "lucide-react"
 
 const icons: Record<string, LucideIcon> = {

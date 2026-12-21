@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react"
 import { Events } from "@wailsio/runtime"
+
 import { SettingsService } from "../../bindings/changeme"
+
 import "../../bindings/events"
 
 type Appearance = "light" | "dark" | "system"

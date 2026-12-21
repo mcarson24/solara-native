@@ -1,7 +1,9 @@
 import { ChevronRight } from "lucide-react"
-import { MilestoneIcon } from "./MilestoneIcon"
-import { type Milestone } from "../../bindings/changeme"
 import moment from "moment"
+
+import { type Milestone } from "../../bindings/changeme"
+
+import { MilestoneIcon } from "./MilestoneIcon"
 
 type MilestoneCardProps = {
   milestone: Milestone

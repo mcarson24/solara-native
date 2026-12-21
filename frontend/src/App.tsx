@@ -1,9 +1,9 @@
-import { useAppearance } from "./hooks/useThemeToggle"
-import { Header } from "./components/Header"
-import { WinterProgress } from "./components/WinterProgress"
 import { FocusedCountdown } from "./components/FocusedCountdown"
+import { Header } from "./components/Header"
 import { MilestoneList } from "./components/MilestoneList"
+import { WinterProgress } from "./components/WinterProgress"
 import { useMilestones } from "./hooks/UseMilestones"
+import { useAppearance } from "./hooks/useThemeToggle"
 
 export default () => {
   const {

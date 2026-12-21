@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react"
-import { GetMilestones } from "../../bindings/changeme/milestonesservice"
-import { type Milestone } from "../../bindings/changeme"
 import { Events } from "@wailsio/runtime"
+
+import { type Milestone } from "../../bindings/changeme"
+import { GetMilestones } from "../../bindings/changeme/milestonesservice"
 
 export const useMilestones = () => {
   const [milestones, setMilestones] = useState<Milestone[]>([])

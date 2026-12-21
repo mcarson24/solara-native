@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from "react"
 import { ChevronLeft, ChevronRight, Sun } from "lucide-react"
-import { MilestoneCard } from "./MilestoneCard"
+
 import { type Milestone } from "../../bindings/changeme"
+
+import { MilestoneCard } from "./MilestoneCard"
 
 type MilestoneListProps = {
   milestones: Milestone[]

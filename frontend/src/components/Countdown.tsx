@@ -1,5 +1,5 @@
-import { zeroPad } from "react-countdown"
 import pluralize from "pluralize"
+import { zeroPad } from "react-countdown"
 
 export type CountdownRendererProps = {
   days: number
