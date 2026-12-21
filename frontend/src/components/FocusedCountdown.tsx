@@ -80,11 +80,6 @@ export const FocusedCountdown = ({ milestone }: FocusedCountdownProps) => {
       <div className="relative flex min-h-[400px] flex-col justify-end p-5 sm:p-9">
         <div className="flex items-start justify-between">
           <div>
-            {/* <p className="text-solara-accent text-xs font-bold tracking-widest uppercase flex items-center gap-2">
-              <span className="w-2 h-2 rounded-full bg-solara-accent"></span>
-              Selected Milestone
-            </p> */}
-
             <h2
               id="featured-title"
               className="font-heading text-3xl sm:text-4xl text-white font-bold mt-4 tracking-tight"

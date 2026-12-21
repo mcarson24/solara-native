@@ -71,22 +71,6 @@ export const MilestoneList = ({
           </span>
           complete
         </div>
-        {/* <select
-          className="max-w-22.5 rounded p-0.75 text-[11px] text-solara-muted"
-          aria-label="Sort milestones"
-          value={orderBy}
-          onChange={(event) => {
-            setOrderBy(event.target.value as "date")
-            setPage(0)
-          }}
-        >
-          <option
-            className="bg-solara-surface text-solara-foreground"
-            value="date"
-          >
-            Date
-          </option>
-        </select> */}
       </div>
 
       <div
