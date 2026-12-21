@@ -1,4 +1,4 @@
-import { ChevronRight, Pin, PinOff } from "lucide-react"
+import { ChevronRight } from "lucide-react"
 import { MilestoneIcon } from "./MilestoneIcon"
 import { type Milestone } from "../../bindings/changeme"
 import moment from "moment"
