@@ -9,12 +9,10 @@ export interface Milestone {
     "info": string;
     "image": string;
     "icon": string;
-    "pinned": boolean;
 }
 
 export interface Settings {
     "appearance": string;
-    "pinnedMilestoneIds": number[] | null;
 }
 
 export interface SunTimeData {

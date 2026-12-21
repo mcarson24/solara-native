@@ -9,14 +9,13 @@ import (
 var milestoneData []byte
 
 type Milestone struct {
-	ID     uint   `json:"id"`
-	Type   string `json:"type"`
-	Title  string `json:"title"`
-	Date   string `json:"date"`
-	Info   string `json:"info"`
-	Image  string `json:"image"`
-	Icon   string `json:"icon"`
-	Pinned bool   `json:"pinned"`
+	ID    uint   `json:"id"`
+	Type  string `json:"type"`
+	Title string `json:"title"`
+	Date  string `json:"date"`
+	Info  string `json:"info"`
+	Image string `json:"image"`
+	Icon  string `json:"icon"`
 }
 
 type MilestonesService struct{}

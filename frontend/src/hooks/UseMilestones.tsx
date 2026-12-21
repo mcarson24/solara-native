@@ -1,27 +1,7 @@
 import { useEffect, useState } from "react"
 import { GetMilestones } from "../../bindings/changeme/milestonesservice"
-import { GetSettings } from "../../bindings/changeme/settingsservice"
 import { type Milestone } from "../../bindings/changeme"
 import { Events } from "@wailsio/runtime"
-
-const initialMilestones = async () => {
-  const [milestoneData] = await Promise.all([
-    GetMilestones(),
-    GetSettings().then(
-      (settings) => ({ settings, error: null }),
-      (error: unknown) => ({
-        settings: null,
-        error: error instanceof Error ? error.message : String(error),
-      }),
-    ),
-  ])
-
-  return {
-    milestones: (milestoneData ?? []).map((milestone) => ({
-      ...milestone,
-    })),
-  }
-}
 
 export const useMilestones = () => {
   const [milestones, setMilestones] = useState<Milestone[]>([])
@@ -47,10 +27,9 @@ export const useMilestones = () => {
 
     const loadMilestones = async () => {
       try {
-        const result = await initialMilestones()
+        const milestones = (await GetMilestones()) ?? []
         if (!active) return
 
-        const { milestones } = result
         setMilestones(milestones)
         setFocusedMilestone(
           milestones

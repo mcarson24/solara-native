@@ -6,8 +6,7 @@
     "date": "2026-12-07T16:33:00",
     "info": "The earliest sunset of the year. After this, evenings slowly begin getting brighter.",
     "image": "earliest-sunset.jpg",
-    "icon": "Sunset",
-    "pinned": true
+    "icon": "Sunset"
   },
   {
     "id": 2,
@@ -16,8 +15,7 @@
     "date": "2027-02-03T12:00:00",
     "info": "The halfway point of winter. We are now closer to the first day of spring than the first day of winter.",
     "image": "groundhog.jpg",
-    "icon": "Heart",
-    "pinned": false
+    "icon": "Heart"
   },
   {
     "id": 3,
@@ -26,8 +24,7 @@
     "date": "2026-12-21T15:51:00",
     "info": "The shortest day and longest night of the year, marking the start of astronomical winter.",
     "image": "winter.jpg",
-    "icon": "ThermometerSnowflake",
-    "pinned": false
+    "icon": "ThermometerSnowflake"
   },
   {
     "id": 4,
@@ -36,8 +33,7 @@
     "date": "2027-03-20T15:25:00",
     "info": "Day and night are nearly equal in length, marking the start of astronomical spring.",
     "image": "spring.jpg",
-    "icon": "Sprout",
-    "pinned": true
+    "icon": "Sprout"
   },
   {
     "id": 5,
@@ -45,8 +41,7 @@
     "title": "Sunset after 5PM",
     "icon": "Sunset",
     "date": "2027-01-17T17:00:00",
-    "info": "The sun sets after 5PM for the first time since the darker months began.",
-    "pinned": false
+    "info": "The sun sets after 5PM for the first time since the darker months began."
   },
   {
     "id": 6,
@@ -54,8 +49,7 @@
     "title": "More than 10 hours of daylight",
     "icon": "Sun",
     "date": "2027-01-28T17:13:00",
-    "info": "There are now more than ten hours between sunrise and sunset.",
-    "pinned": false
+    "info": "There are now more than ten hours between sunrise and sunset."
   },
   {
     "id": 7,
@@ -63,8 +57,7 @@
     "title": "Sunset after 5:15PM",
     "icon": "Sunset",
     "date": "2027-01-30T17:15:00",
-    "info": "The sun sets after 5:15PM, bringing a little more evening light.",
-    "pinned": false
+    "info": "The sun sets after 5:15PM, bringing a little more evening light."
   },
   {
     "id": 8,
@@ -72,8 +65,7 @@
     "title": "Sunrise before 7AM",
     "icon": "Sunrise",
     "date": "2027-02-10T06:59:00",
-    "info": "The sun rises before 7AM for the first time since November.",
-    "pinned": false
+    "info": "The sun rises before 7AM for the first time since November."
   },
   {
     "id": 9,
@@ -81,8 +73,7 @@
     "title": "Sunset after 5:30PM",
     "icon": "Sunset",
     "date": "2027-02-11T17:30:00",
-    "info": "Evening daylight stretches past 5:30PM.",
-    "pinned": false
+    "info": "Evening daylight stretches past 5:30PM."
   },
   {
     "id": 10,
@@ -90,8 +81,7 @@
     "title": "More than 11 hours of daylight",
     "icon": "Sun",
     "date": "2027-02-23T17:44:00",
-    "info": "The day now has more than eleven hours of daylight.",
-    "pinned": false
+    "info": "The day now has more than eleven hours of daylight."
   },
   {
     "id": 11,
@@ -99,8 +89,7 @@
     "title": "Sunset after 5:45PM",
     "icon": "Sunset",
     "date": "2027-02-24T17:45:00",
-    "info": "The sun now sets after 5:45PM, extending the evening light.",
-    "pinned": false
+    "info": "The sun now sets after 5:45PM, extending the evening light."
   },
   {
     "id": 12,
@@ -108,8 +97,7 @@
     "title": "Sunrise before 6:30AM",
     "icon": "Sunrise",
     "date": "2027-03-03T06:30:00",
-    "info": "The sun rises before 6:30AM, bringing earlier morning light.",
-    "pinned": false
+    "info": "The sun rises before 6:30AM, bringing earlier morning light."
   },
   {
     "id": 13,
@@ -117,8 +105,7 @@
     "title": "Sunset after 6PM",
     "icon": "Sunset",
     "date": "2027-03-09T18:00:00",
-    "info": "The sun sets after 6PM, making the evenings noticeably brighter.",
-    "pinned": false
+    "info": "The sun sets after 6PM, making the evenings noticeably brighter."
   },
   {
     "id": 14,
@@ -126,8 +113,7 @@
     "title": "Beginning of Daylight Savings Time",
     "date": "2027-03-14T02:00:00",
     "icon": "RotateCwClock",
-    "info": "Clocks move forward one hour as daylight saving time begins.",
-    "pinned": false
+    "info": "Clocks move forward one hour as daylight saving time begins."
   },
   {
     "id": 15,
@@ -135,8 +121,7 @@
     "title": "Autumnal Equinox",
     "date": "2026-09-22T20:05:00",
     "icon": "Leaf",
-    "info": "ay and night are nearly equal in length, marking the start of astronomical autumn.",
-    "pinned": false
+    "info": "ay and night are nearly equal in length, marking the start of astronomical autumn."
   },
   {
     "id": 16,
@@ -144,8 +129,7 @@
     "title": "1/10 of winter complete",
     "date": "2026-12-29T21:36:00",
     "info": "One tenth of winter is behind us. The journey toward spring has begun.",
-    "icon": "ClockExclamationPoint",
-    "pinned": false
+    "icon": "ClockExclamationPoint"
   },
   {
     "id": 17,
@@ -153,8 +137,7 @@
     "title": "1/5 of winter complete",
     "date": "2027-01-07T19:12:00",
     "info": "One fifth of winter is complete. We are 20% of the way to spring.",
-    "icon": "ClockExclamationPoint",
-    "pinned": false
+    "icon": "ClockExclamationPoint"
   },
   {
     "id": 18,
@@ -162,8 +145,7 @@
     "title": "1/4 of winter complete",
     "date": "2027-01-12T06:00:00",
     "info": "The first quarter of winter is complete. A quarter of the journey to spring is behind us.",
-    "icon": "ClockExclamationPoint",
-    "pinned": false
+    "icon": "ClockExclamationPoint"
   },
   {
     "id": 19,
@@ -171,8 +153,7 @@
     "title": "3/10 of winter complete",
     "date": "2027-01-16T16:48:00",
     "info": "Three tenths of winter is complete. We are 30% of the way to spring.",
-    "icon": "ClockExclamationPoint",
-    "pinned": false
+    "icon": "ClockExclamationPoint"
   },
   {
     "id": 20,
@@ -180,8 +161,7 @@
     "title": "1/3 of winter complete",
     "date": "2027-01-19T16:00:00",
     "info": "One third of winter is behind us. Two months remain until spring.",
-    "icon": "ClockExclamationPoint",
-    "pinned": false
+    "icon": "ClockExclamationPoint"
   },
   {
     "id": 21,
@@ -189,8 +169,7 @@
     "title": "2/5 of winter complete",
     "date": "2027-01-25T14:24:00",
     "info": "Two fifths of winter is complete. We are 40% of the way to spring.",
-    "icon": "ClockExclamationPoint",
-    "pinned": false
+    "icon": "ClockExclamationPoint"
   },
   {
     "id": 22,
@@ -198,8 +177,7 @@
     "title": "3/5 of winter complete",
     "date": "2027-02-12T09:36:00",
     "info": "Three fifths of winter is complete. We are 60% of the way to spring.",
-    "icon": "ClockExclamationPoint",
-    "pinned": false
+    "icon": "ClockExclamationPoint"
   },
   {
     "id": 23,
@@ -207,8 +185,7 @@
     "title": "2/3 of winter complete",
     "date": "2027-02-18T08:00:00",
     "info": "Two thirds of winter is behind us. Only one month remains until spring.",
-    "icon": "ClockExclamationPoint",
-    "pinned": false
+    "icon": "ClockExclamationPoint"
   },
   {
     "id": 24,
@@ -216,8 +193,7 @@
     "title": "7/10 of winter complete",
     "date": "2027-02-21T07:12:00",
     "info": "Seven tenths of winter is complete. We are 70% of the way to spring.",
-    "icon": "ClockExclamationPoint",
-    "pinned": false
+    "icon": "ClockExclamationPoint"
   },
   {
     "id": 25,
@@ -225,8 +201,7 @@
     "title": "3/4 of winter complete",
     "date": "2027-02-25T18:00:00",
     "info": "Three quarters of winter is complete. The final quarter before spring begins now.",
-    "icon": "ClockExclamationPoint",
-    "pinned": false
+    "icon": "ClockExclamationPoint"
   },
   {
     "id": 26,
@@ -234,8 +209,7 @@
     "title": "4/5 of winter complete",
     "date": "2027-03-02T04:48:00",
     "info": "Four fifths of winter is complete. We are 80% of the way to spring.",
-    "icon": "ClockExclamationPoint",
-    "pinned": false
+    "icon": "ClockExclamationPoint"
   },
   {
     "id": 27,
@@ -243,8 +217,7 @@
     "title": "9/10 of winter complete",
     "date": "2027-03-11T02:24:00",
     "info": "Nine tenths of winter is complete. Only a little over a week remains until spring.",
-    "icon": "ClockExclamationPoint",
-    "pinned": false
+    "icon": "ClockExclamationPoint"
   },
   {
     "id": 28,
@@ -253,7 +226,6 @@
     "date": "2027-01-04T07:22:00",
     "info": "Today marks the latest sunrise. The earliest sunrise this winter will be at 6:14AM right before DST starts.",
     "image": "sunrise.jpg",
-    "icon": "Sunrise",
-    "pinned": false
+    "icon": "Sunrise"
   }
 ]

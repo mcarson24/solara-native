@@ -32,7 +32,7 @@
 These instructions guide a future attempt; do not start the refactor until requested.
 
 - Use `/Users/matthew/react-from-scratch/src/App.tsx` as the simplicity reference when available. Its essential pattern is a stable promise outside the consuming component, `use(promise)` inside it, and explicit `<ErrorBoundary>` / `<Suspense>` wrappers around that component.
-- Re-read the current application first. The user intends to remove milestone pinning and make other changes before revisiting this refactor. Do not preserve or recreate removed features, pin migration, or write queues merely because an earlier implementation had them.
+- Re-read the current application first. Do not preserve or recreate removed features or write queues merely because an earlier implementation had them.
 - The previous attempt is archived on `refactor/react-use-boundaries` at `51484c0`. It was rejected for unnecessary complexity; do not merge, cherry-pick, or use it as the architectural template unless explicitly asked.
 - Refactor existing reads directly. Keep each promise stable across Suspense retries; do not create a new request in the component that suspends. Start requests only when appropriate for the screen and Wails runtime. A stable promise does not require a resource framework.
 - Prefer explicit boundaries near the relevant content. Isolate unrelated failures where useful, but avoid a configurable boundary hierarchy or wrapper components for their own sake.

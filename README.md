@@ -6,7 +6,7 @@ A desktop app for tracking milestones that make winter a little easier. This is 
 
 - Live countdowns to upcoming milestones.
 - Winter progress tracking.
-- Pin favorite milestones and choose which countdown to focus on.
+- Choose which milestone countdown to focus on.
 - Customizable appearance.
 
 ## Development

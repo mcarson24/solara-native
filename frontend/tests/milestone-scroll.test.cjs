@@ -19,7 +19,6 @@ function renderSidebar(milestones, desktop = true) {
   )
   const root = MilestoneList({
     milestones,
-    onTogglePinned() {},
     onUpdateFocusMilestone() {},
     focusedMilestoneId: 3,
   })
@@ -45,25 +44,18 @@ function renderSidebar(milestones, desktop = true) {
   return { container, targetId: milestones[targetIndex]?.id, rows }
 }
 
-const past = { id: 1, date: "2000-01-01T12:00:00", pinned: true }
-const pinned = { id: 2, date: "2099-06-01T12:00:00", pinned: true }
-const nearest = { id: 3, date: "2099-01-01T12:00:00", pinned: false }
-const laterPinned = { id: 4, date: "2099-07-01T12:00:00", pinned: true }
+const past = { id: 1, date: "2000-01-01T12:00:00" }
+const nearest = { id: 3, date: "2099-01-01T12:00:00" }
+const later = { id: 2, date: "2099-06-01T12:00:00" }
 
-test("scrolls to the first upcoming pin rather than hiding pins above the nearest date", () => {
-  const { container, targetId } = renderSidebar([past, pinned, laterPinned, nearest])
-  assert.equal(targetId, pinned.id)
-  assert.equal(container.scrollTop, 80)
-})
-
-test("without upcoming pins, scrolls past achieved milestones to the next upcoming item", () => {
-  const { container, targetId } = renderSidebar([past, nearest])
+test("scrolls past achieved milestones to the next upcoming item", () => {
+  const { container, targetId } = renderSidebar([past, nearest, later])
   assert.equal(targetId, nearest.id)
   assert.equal(container.scrollTop, 80)
 })
 
 test("mobile pagination does not change the scroll position", () => {
-  const { container } = renderSidebar([past, pinned, nearest], false)
+  const { container } = renderSidebar([past, nearest, later], false)
   assert.equal(container.scrollTop, 0)
 })
 
@@ -74,7 +66,7 @@ test("a list without upcoming milestones does not scroll", () => {
 })
 
 test("completed timeline segments are gold while upcoming segments remain muted", () => {
-  const { rows } = renderSidebar([past, pinned, nearest])
+  const { rows } = renderSidebar([past, nearest, later])
   assert.match(rows[0].props.className, /before:bg-solara-accent/)
   assert.doesNotMatch(rows[0].props.className, /before:bg-solara-border/)
   for (const row of rows.slice(1)) {
@@ -83,7 +75,7 @@ test("completed timeline segments are gold while upcoming segments remain muted"
   }
 })
 
-test("completed icons are gold without focus; upcoming icons retain focus styling", () => {
+test("completed icons are gold and upcoming icons stay muted regardless of focus", () => {
   const { MilestoneCard } = loadSource(
     path.resolve(__dirname, "../src/components/MilestoneCard.tsx"),
     { "./MilestoneIcon": { MilestoneIcon: () => () => null } },
@@ -91,26 +83,21 @@ test("completed icons are gold without focus; upcoming icons retain focus stylin
   for (const [milestone, focused, gold] of [
     [past, false, true],
     [nearest, false, false],
-    [nearest, true, true],
-    [pinned, true, true],
+    [nearest, true, false],
+    [later, true, false],
   ]) {
     const card = MilestoneCard({
       milestone: { ...milestone, title: "Milestone" },
       focusedMilestone: focused,
-      onTogglePinned() {},
       onUpdateFocusMilestone() {},
     })
-    const icon = card.props.children[0].props.children[0]
-    assert.match(icon.props.className, gold ? /text-solara-accent/ : /text-solara-muted/)
-    const pinButton = card.props.children[1]
-    assert.match(pinButton.props.className, /top-1\/2/)
-    assert.match(pinButton.props.className, focused ? /\bright-7\b/ : /\bright-2\b/)
-    assert.match(pinButton.props.className, /-translate-y-1\/2/)
-    assert.match(card.props.children[0].props.className, focused ? /pr-16/ : /pr-9/)
-    assert.match(card.props.children[0].props.className, /gap-1\.5/)
+    const selection = card.props.children
+    const icon = selection.props.children[0]
+    assert.match(icon.props.className, gold ? /bg-solara-accent/ : /text-solara-muted/)
+    assert.match(selection.props.className, /pr-9/)
+    assert.match(selection.props.className, /gap-1\.5/)
     if (focused) {
-      assert.match(pinButton.props.className, /opacity-0 group-hover\/row:opacity-100/)
-      const chevron = card.props.children[0].props.children[2]
+      const chevron = selection.props.children[2]
       assert.match(chevron.props.className, /absolute top-1\/2 right-2\.5/)
     }
   }

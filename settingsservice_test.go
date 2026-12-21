@@ -3,7 +3,6 @@ package main
 import (
 	"os"
 	"path/filepath"
-	"reflect"
 	"sync"
 	"testing"
 )
@@ -19,7 +18,7 @@ func TestSettingsDefaults(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if settings.Appearance != "system" || settings.PinnedMilestoneIDs != nil {
+	if settings.Appearance != "system" {
 		t.Fatalf("unexpected defaults: %+v", settings)
 	}
 }
@@ -27,9 +26,6 @@ func TestSettingsDefaults(t *testing.T) {
 func TestSettingsPersistAcrossRestart(t *testing.T) {
 	service := testSettingsService(t)
 	if err := service.SetAppearance("dark"); err != nil {
-		t.Fatal(err)
-	}
-	if err := service.SetPinnedMilestoneIDs([]int{2, 5, 2}); err != nil {
 		t.Fatal(err)
 	}
 	if err := service.SetAppearance("light"); err != nil {
@@ -40,18 +36,8 @@ func TestSettingsPersistAcrossRestart(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if settings.Appearance != "light" || !reflect.DeepEqual(settings.PinnedMilestoneIDs, []int{2, 5}) {
+	if settings.Appearance != "light" {
 		t.Fatalf("preferences were not preserved: %+v", settings)
-	}
-	if err := reopened.SetPinnedMilestoneIDs(nil); err != nil {
-		t.Fatal(err)
-	}
-	settings, err = service.GetSettings()
-	if err != nil {
-		t.Fatal(err)
-	}
-	if settings.Appearance != "light" || settings.PinnedMilestoneIDs == nil || len(settings.PinnedMilestoneIDs) != 0 {
-		t.Fatalf("cleared pins must persist as an explicit empty list: %+v", settings)
 	}
 	info, err := os.Stat(service.path)
 	if err != nil {
@@ -62,17 +48,12 @@ func TestSettingsPersistAcrossRestart(t *testing.T) {
 	}
 }
 
-func TestSettingsConcurrentUpdatesPreserveBothPreferences(t *testing.T) {
+func TestSettingsConcurrentAppearanceUpdates(t *testing.T) {
 	service := testSettingsService(t)
 	var wg sync.WaitGroup
 	for range 10 {
 		wg.Go(func() {
 			if err := service.SetAppearance("dark"); err != nil {
-				t.Error(err)
-			}
-		})
-		wg.Go(func() {
-			if err := service.SetPinnedMilestoneIDs([]int{3}); err != nil {
 				t.Error(err)
 			}
 		})
@@ -82,7 +63,7 @@ func TestSettingsConcurrentUpdatesPreserveBothPreferences(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if settings.Appearance != "dark" || !reflect.DeepEqual(settings.PinnedMilestoneIDs, []int{3}) {
+	if settings.Appearance != "dark" {
 		t.Fatalf("concurrent update lost preferences: %+v", settings)
 	}
 }
@@ -96,26 +77,12 @@ func TestSettingsInvalidFileIsNotOverwritten(t *testing.T) {
 		if err := os.WriteFile(service.path, []byte(contents), 0600); err != nil {
 			t.Fatal(err)
 		}
-		if err := service.SetPinnedMilestoneIDs([]int{1}); err == nil {
+		if err := service.SetAppearance("dark"); err == nil {
 			t.Fatal("expected a settings read error")
 		}
 		data, err := os.ReadFile(service.path)
 		if err != nil || string(data) != contents {
 			t.Fatalf("invalid settings were overwritten: %s, %v", data, err)
 		}
-	}
-}
-
-func TestLegacySettingsHaveNoPinPreference(t *testing.T) {
-	service := testSettingsService(t)
-	if err := service.SetAppearance("dark"); err != nil {
-		t.Fatal(err)
-	}
-	settings, err := service.GetSettings()
-	if err != nil {
-		t.Fatal(err)
-	}
-	if settings.PinnedMilestoneIDs != nil {
-		t.Fatal("appearance-only settings should allow legacy pin migration")
 	}
 }

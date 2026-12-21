@@ -20,9 +20,8 @@ export const MilestoneCard = ({
 
   return (
     <article
-      className="event-card group/row relative mb-1"
+      className="event-card relative mb-1"
       data-event-id={milestone.title.replace(/ /g, "-").toLowerCase()}
-      data-pinned={milestone.pinned}
       data-date={milestone.date}
     >
       <button
@@ -30,7 +29,7 @@ export const MilestoneCard = ({
         aria-pressed={focusedMilestone}
         aria-label={`Focus on ${milestone.title}`}
         onClick={() => onUpdateFocusMilestone(milestone)}
-        className={`group flex min-h-19 w-full cursor-pointer items-center gap-1.5 rounded-[7px] border ${focusedMilestone && achieved ? "border-solara-accent" : "border-transparent aria-pressed:border-solara-border"} py-3 pl-2.5 text-left transition-colors duration-120 hover:bg-solara-hover aria-pressed:bg-solara-surface aria-pressed:shadow-[0_1px_3px_#00000005] focus-visible:outline-2 focus-visible:outline-solara-accent ${focusedMilestone ? "pr-16" : "pr-9"}`}
+        className={`group flex min-h-19 w-full cursor-pointer items-center gap-1.5 rounded-[7px] border ${focusedMilestone && achieved ? "border-solara-accent" : "border-transparent aria-pressed:border-solara-border"} py-3 pr-9 pl-2.5 text-left transition-colors duration-120 hover:bg-solara-hover aria-pressed:bg-solara-surface aria-pressed:shadow-[0_1px_3px_#00000005] focus-visible:outline-2 focus-visible:outline-solara-accent`}
       >
         <span
           className={`relative z-20 grid h-9 w-8 shrink-0 place-items-center rounded-md ${achieved ? "text-solara-surface bg-solara-accent" : "bg-solara-hover text-solara-muted group-hover:bg-solara-bg"} ${achieved ? "border border-solara-accent" : ""}`}

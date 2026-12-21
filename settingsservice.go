@@ -11,8 +11,7 @@ import (
 )
 
 type Settings struct {
-	Appearance         string `json:"appearance"`
-	PinnedMilestoneIDs []int  `json:"pinnedMilestoneIds"`
+	Appearance string `json:"appearance"`
 }
 
 type SettingsService struct {
@@ -68,21 +67,6 @@ func (s *SettingsService) SetAppearance(appearance string) error {
 	}
 	return s.update(func(settings *Settings) {
 		settings.Appearance = appearance
-	})
-}
-
-func (s *SettingsService) SetPinnedMilestoneIDs(ids []int) error {
-	// A non-nil empty slice distinguishes cleared pins from legacy settings.
-	pinnedIDs := make([]int, 0, len(ids))
-	seen := make(map[int]bool, len(ids))
-	for _, id := range ids {
-		if !seen[id] {
-			pinnedIDs = append(pinnedIDs, id)
-			seen[id] = true
-		}
-	}
-	return s.update(func(settings *Settings) {
-		settings.PinnedMilestoneIDs = pinnedIDs
 	})
 }
 
