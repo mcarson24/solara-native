@@ -20,6 +20,8 @@ export const formatDaylightDuration = (seconds: number): string => {
   const minutes = Math.floor((total % 3600) / 60)
   const remainder = String(total % 60).padStart(2, "0")
 
+  if (total < 60) return `${total}s`
+
   return [
     hours > 0 ? `${hours}:` : null,
     hours > 0 || minutes > 0 ? `${String(minutes).padStart(2, "0")}:` : null,

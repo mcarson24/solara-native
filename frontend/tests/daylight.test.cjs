@@ -45,17 +45,22 @@ test("durations and signed changes retain seconds and round before formatting", 
   assert.equal(formatDaylightDuration(32484), "9:01:24")
   assert.equal(formatDaylightDuration(59.6), "01:00")
   assert.equal(formatDaylightChange(32484, 32400), "+01:24")
-  assert.equal(formatDaylightChange(32400, 32448), "−48")
-  assert.equal(formatDaylightChange(32400, 32400), "00")
-  assert.equal(formatDaylightChange(32400, 32400.4), "00")
+  assert.equal(formatDaylightChange(32400, 32448), "−48s")
+  assert.equal(formatDaylightChange(32400, 32400), "0s")
+  assert.equal(formatDaylightChange(32400, 32400.4), "0s")
   assert.equal(formatDaylightChange(39601, 32400), "+2:00:01")
 })
 
 test("duration fields are padded and omitted consistently at minute and hour boundaries", () => {
   for (const [seconds, expected] of [
-    [0, "00"],
-    [4, "04"],
-    [59, "59"],
+    [0, "0s"],
+    [4, "4s"],
+    [9, "9s"],
+    [10, "10s"],
+    [22, "22s"],
+    [59, "59s"],
+    [59.4, "59s"],
+    [59.6, "01:00"],
     [60, "01:00"],
     [3599, "59:59"],
     [3599.6, "1:00:00"],
@@ -64,8 +69,12 @@ test("duration fields are padded and omitted consistently at minute and hour bou
   ]) {
     assert.equal(formatDaylightDuration(seconds), expected)
   }
-  assert.equal(formatDaylightChange(32404, 32400), "+04")
-  assert.equal(formatDaylightChange(32400, 32404), "−04")
+  assert.equal(formatDaylightChange(32404, 32400), "+4s")
+  assert.equal(formatDaylightChange(32422, 32400), "+22s")
+  assert.equal(formatDaylightChange(32400, 32404), "−4s")
+  assert.equal(formatDaylightChange(32400, 32484), "−01:24")
+  assert.equal(formatDaylightChange(32460, 32400), "+01:00")
+  assert.equal(formatDaylightChange(32400, 32459.6), "−01:00")
 })
 
 function elements(node) {
@@ -137,13 +146,13 @@ test("panel updates both comparisons on selection without additional requests", 
   const firstDay = panel.select(new Date(2026, 11, 1))
   assert.match(firstDay, /9:09:12/)
   assert.doesNotMatch(firstDay, /vs. winter start|\+09:12/)
-  assert.match(firstDay, /−48/)
+  assert.match(firstDay, /−48s/)
   const solstice = panel.select(new Date(2026, 11, 21))
-  assert.doesNotMatch(solstice, /vs. winter start|>00</)
-  assert.match(solstice, /−02/)
+  assert.doesNotMatch(solstice, /vs. winter start|>0s</)
+  assert.match(solstice, /−2s/)
   const nextDay = panel.select(new Date(2026, 11, 22))
   assert.match(nextDay, /vs. winter start/)
-  assert.equal((nextDay.match(/\+04/g) ?? []).length, 2)
+  assert.equal((nextDay.match(/\+4s/g) ?? []).length, 2)
   const dstDay = panel.select(new Date(2027, 2, 14))
   assert.match(dstDay, /11:47:00/)
   assert.match(dstDay, /\+02:00/)
