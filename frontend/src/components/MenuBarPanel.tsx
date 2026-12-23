@@ -9,6 +9,11 @@ import { type Milestone, type SunTimeData } from "../../bindings/changeme"
 import { GetMilestones } from "../../bindings/changeme/milestonesservice"
 import { SunTimesBetween } from "../../bindings/changeme/suntimesservice"
 import { useAppearance } from "../hooks/useThemeToggle"
+import {
+  formatDaylightChange,
+  formatDaylightDuration,
+  getDaylightSeconds,
+} from "../utils/daylight"
 
 import { MenuBarCountdownRenderer } from "./Countdown"
 
@@ -40,10 +45,17 @@ export const MenuBarPanel = () => {
   const [actionError, setActionError] = useState<string | null>(null)
 
   const selectedDateFormatted = moment(selectedDate).format("YYYY-MM-DD")
-  const formattedStartDate = moment(dateRangeStart).format("YYYY-MM-DD")
+  const formattedStartDate = moment(dateRangeStart)
+    .subtract(1, "day")
+    .format("YYYY-MM-DD")
   const formattedEndDate = moment(dateRangeEnd).format("YYYY-MM-DD")
 
   const sunTimes = sunTimesByDate[selectedDateFormatted] ?? null
+  const daylightSeconds = getDaylightSeconds(sunTimes ?? undefined)
+  const previousDaySeconds = getDaylightSeconds(
+    sunTimesByDate[moment(selectedDate).subtract(1, "day").format("YYYY-MM-DD")],
+  )
+  const winterStartSeconds = getDaylightSeconds(sunTimesByDate["2026-12-21"])
 
   useEffect(() => {
     let active = true
@@ -243,45 +255,66 @@ export const MenuBarPanel = () => {
           </ul>
         )}
         <div>
-          <p className="flex-none text-xs text-solara-muted">
+          <div className="flex-none text-xs text-solara-muted">
             {sunTimesLoading ? (
               "Grabbing sunrise and sunset times..."
             ) : sunTimesError ? (
               "Times unavailable"
             ) : sunTimes ? (
-              <div className="flex flex-row justify-between items-center">
-                <p className="flex flex-row items-center text-xs text-solara-muted">
-                  <Sunrise height={18} width={18} />
-                  <span className="mx-2">
-                    {new Intl.DateTimeFormat("en-us", {
-                      hour: "numeric",
-                      minute: "2-digit",
-                      timeZone: "America/New_York",
-                    }).format(new Date(sunTimes.sunrise))}
-                  </span>
-                  <Sunset height={18} width={18} />
-                  <span className="flex flex-row ml-2 text-xs text-solara-muted">
-                    {new Intl.DateTimeFormat("en-us", {
-                      hour: "numeric",
-                      minute: "2-digit",
-                      timeZone: "America/New_York",
-                    }).format(new Date(sunTimes.sunset))}
-                  </span>
-                </p>
-                <div>
-                  from{" "}
-                  <a
-                    href="https://sunrise-sunset.org/"
-                    target="_blank"
-                    rel="noreferrer"
-                    className="underline"
-                  >
-                    Sunrise-Sunset.org
-                  </a>
+              <div className="flex flex-col gap-3">
+                <div className="flex flex-row justify-between items-center">
+                  <p className="flex flex-row items-center text-xs text-solara-muted">
+                    <Sunrise height={18} width={18} />
+                    <span className="mx-2">
+                      {new Intl.DateTimeFormat("en-us", {
+                        hour: "numeric",
+                        minute: "2-digit",
+                        timeZone: "America/New_York",
+                      }).format(new Date(sunTimes.sunrise))}
+                    </span>
+                    <Sunset height={18} width={18} />
+                    <span className="flex flex-row ml-2 text-xs text-solara-muted">
+                      {new Intl.DateTimeFormat("en-us", {
+                        hour: "numeric",
+                        minute: "2-digit",
+                        timeZone: "America/New_York",
+                      }).format(new Date(sunTimes.sunset))}
+                    </span>
+                  </p>
+                  <div>
+                    from{" "}
+                    <a
+                      href="https://sunrise-sunset.org/"
+                      target="_blank"
+                      rel="noreferrer"
+                      className="underline"
+                    >
+                      Sunrise-Sunset.org
+                    </a>
+                  </div>
                 </div>
+                <dl
+                  aria-label="Selected day daylight summary"
+                  className="grid grid-cols-[1fr_auto] gap-x-3 gap-y-1 tabular-nums"
+                >
+                  <dt>Total daylight</dt>
+                  <dd className="text-solara-foreground">
+                    {daylightSeconds === null
+                      ? "Unavailable"
+                      : formatDaylightDuration(daylightSeconds)}
+                  </dd>
+                  <dt>vs. winter start (Dec 21)</dt>
+                  <dd className="text-solara-foreground">
+                    {formatDaylightChange(daylightSeconds, winterStartSeconds)}
+                  </dd>
+                  <dt>vs. previous day</dt>
+                  <dd className="text-solara-foreground">
+                    {formatDaylightChange(daylightSeconds, previousDaySeconds)}
+                  </dd>
+                </dl>
               </div>
             ) : null}
-          </p>
+          </div>
         </div>
       </section>
 
