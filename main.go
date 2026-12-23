@@ -31,6 +31,7 @@ func init() {
 	application.RegisterEvent[struct{}]("ui:open-settings")
 	application.RegisterEvent[struct{}]("ui:quit")
 	application.RegisterEvent[uint]("ui:focus-milestone")
+	application.RegisterEvent[int]("ui:resize-panel")
 }
 
 // main function serves as the application's entry point. It initializes the application, creates a window,
@@ -95,6 +96,35 @@ func main() {
 	
 	tray.AttachWindow(panel).WindowOffset(5)
 
+	panelContentHeight := 520
+	resizePanel := func() {
+		workAreaHeight := 0
+		if screen, err := panel.GetScreen(); err == nil && screen != nil {
+			workAreaHeight = screen.WorkArea.Height
+		}
+		height := panelHeightForContent(panelContentHeight, workAreaHeight)
+		if panel.Height() == height {
+			return
+		}
+		panel.SetSize(360, height)
+		// PositionWindow orders the window in on macOS; never call it while hidden.
+		if isPanelVisible(panel) {
+			if err := tray.PositionWindow(panel, 5); err != nil {
+				log.Printf("position resized panel: %v", err)
+			}
+		}
+	}
+	app.Event.On("ui:resize-panel", func(event *application.CustomEvent) {
+		height, ok := event.Data.(int)
+		if event.Sender != "menubar" || !ok || height <= 0 {
+			return
+		}
+		application.InvokeAsync(func() {
+			panelContentHeight = height
+			resizePanel()
+		})
+	})
+
 	panelActivation := &panelActivationController{
 		isVisible: func() bool { return isPanelVisible(panel) },
 		isActive:  isApplicationActive,
@@ -106,6 +136,7 @@ func main() {
 		activate: activateApplication,
 		show: func() {
 			tray.ShowWindow()
+			resizePanel()
 			setPanelOpacity(panel, 1)
 		},
 		hide: func() {

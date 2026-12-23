@@ -38,3 +38,8 @@ export const UiOpenSettings = "ui:open-settings";
  */
 export const UiQuit = "ui:quit";
 
+/**
+ * Name of the custom event "ui:resize-panel".
+ */
+export const UiResizePanel = "ui:resize-panel";
+

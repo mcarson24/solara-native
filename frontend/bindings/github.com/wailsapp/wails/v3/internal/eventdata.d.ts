@@ -18,6 +18,7 @@ declare module "@wailsio/runtime" {
             "ui:open-main": {};
             "ui:open-settings": {};
             "ui:quit": {};
+            "ui:resize-panel": number;
         }
     }
 }

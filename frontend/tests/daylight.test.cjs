@@ -56,16 +56,19 @@ function elements(node) {
   return [node, ...React.Children.toArray(node.props?.children).flatMap(elements)]
 }
 
-function createPanel(data, error, milestones = []) {
+function createPanel(data, error, milestones = [], locals = {}) {
   const runtime = createHookRuntime()
   const requests = []
+  const emitted = []
   const DayPicker = () => null
   const { MenuBarPanel } = loadSource(
     path.resolve(__dirname, "../src/components/MenuBarPanel.tsx"),
     {
       react: runtime.react,
       "@daypicker/react": { DayPicker },
-      "@wailsio/runtime": { Events: { Emit: async () => {} } },
+      "@wailsio/runtime": {
+        Events: { Emit: async (...args) => { emitted.push(args) } },
+      },
       "../../bindings/events": {},
       "../../bindings/changeme/milestonesservice": {
         GetMilestones: async () => milestones,
@@ -79,12 +82,14 @@ function createPanel(data, error, milestones = []) {
       },
       "../hooks/useThemeToggle": { useAppearance: () => ({ error: null }) },
     },
+    locals,
   )
   const render = () => runtime.render(() => MenuBarPanel())
   return {
     render,
     mount: () => runtime.mount(),
     requests,
+    emitted,
     select(date) {
       elements(render()).find((node) => node.type === DayPicker).props.onSelect(date)
       const summary = elements(render()).find((node) => node.type === "dl")
@@ -148,6 +153,15 @@ test("ordinary dates have a persistent heading, sun icons, and attribution below
   assert.match(html, /aria-label="Sunset"/)
   assert.ok(html.indexOf("Tuesday, December 22") < html.indexOf("daylight summary"))
   assert.ok(html.indexOf("vs. previous day") < html.indexOf("Sunrise-Sunset.org"))
+  const children = React.Children.toArray(tree.props.children)
+  assert.match(children[0].props.className, /min-h-0.*flex-1.*overflow-y-auto/)
+  assert.equal(children[1].type, "footer")
+  assert.match(children[1].props.className, /shrink-0/)
+  const footerHtml = renderToStaticMarkup(children[1])
+  assert.match(footerHtml, /aria-label="Sunrise"/)
+  assert.match(footerHtml, /aria-label="Sunset"/)
+  assert.match(footerHtml, /Sunrise-Sunset.org/)
+  assert.doesNotMatch(footerHtml, /daylight summary|Winter Solstice/)
   assert.doesNotMatch(html, /No milestones|countdown/i)
   const toggle = () => elements(panel.render()).find((node) =>
     node.props?.["aria-controls"] === "selected-day-daylight")
@@ -212,4 +226,45 @@ test("missing comparison data does not hide the selected day's daylight", async 
   assert.equal((summary.match(/Unavailable/g) ?? []).length, 2)
   assert.equal(panel.select(new Date(2026, 11, 23)), "")
   cleanup()
+})
+
+test("panel reports intrinsic height changes, ignores duplicates, and cleans up observation", () => {
+  let onResize
+  let disconnected = false
+  const observed = []
+  const panel = createPanel({}, null, [], {
+    ResizeObserver: class {
+      constructor(callback) { onResize = callback }
+      observe(element) { observed.push(element) }
+      disconnect() { disconnected = true }
+    },
+  })
+  const nodes = elements(panel.render())
+  const measuredContent = nodes.find((node) => node.type === "div" && node.ref)
+  const measuredFooter = nodes.find((node) => node.type === "footer")
+  let contentHeight = 400.2
+  let footerHeight = 71.5
+  const content = { getBoundingClientRect: () => ({ height: contentHeight }) }
+  const footer = { getBoundingClientRect: () => ({ height: footerHeight }) }
+  measuredContent.ref.current = content
+  measuredFooter.ref.current = footer
+  const cleanup = panel.mount()
+  assert.deepEqual(observed, [content, footer])
+  assert.deepEqual(panel.emitted, [["ui:resize-panel", 472]])
+  onResize()
+  assert.equal(panel.emitted.length, 1)
+  contentHeight = 480.2
+  onResize()
+  contentHeight = 400.2
+  onResize()
+  footerHeight = 91.5
+  onResize()
+  assert.deepEqual(panel.emitted, [
+    ["ui:resize-panel", 472],
+    ["ui:resize-panel", 552],
+    ["ui:resize-panel", 472],
+    ["ui:resize-panel", 492],
+  ])
+  cleanup()
+  assert.equal(disconnected, true)
 })
