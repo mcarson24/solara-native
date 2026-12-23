@@ -292,7 +292,7 @@ export const MenuBarPanel = () => {
                   className="flex flex-wrap gap-x-3 gap-y-1 tabular-nums"
                 >
                   <div className="flex w-full items-baseline gap-1 text-solara-foreground">
-                    <dt>daylight</dt>
+                    <dt>of daylight</dt>
                     <dd className="order-first font-semibold">
                       {daylightSeconds === null
                         ? "Unavailable"
@@ -347,7 +347,7 @@ export const MenuBarPanel = () => {
         ) : sunTimesError || !sunTimes ? (
           <p>Times unavailable</p>
         ) : (
-          <>
+          <div className="flex flex-row justify-between">
             <p className="flex items-center gap-2">
               <Sunrise aria-label="Sunrise" height={18} width={18} />
               <span>
@@ -366,8 +366,8 @@ export const MenuBarPanel = () => {
                 }).format(new Date(sunTimes.sunset))}
               </span>
             </p>
-            <p>
-              Sun times from{" "}
+            <p className="text-xs">
+              from{" "}
               <a
                 href="https://sunrise-sunset.org/"
                 target="_blank"
@@ -377,7 +377,7 @@ export const MenuBarPanel = () => {
                 Sunrise-Sunset.org
               </a>
             </p>
-          </>
+          </div>
         )}
       </footer>
     </main>
