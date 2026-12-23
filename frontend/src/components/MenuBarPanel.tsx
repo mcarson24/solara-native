@@ -271,15 +271,17 @@ export const MenuBarPanel = () => {
                         : formatDaylightDuration(daylightSeconds)}
                     </dd>
                   </div>
-                  <div className="flex gap-1">
-                    <dt>vs. winter start</dt>
-                    <dd className="order-first text-solara-foreground">
-                      {formatDaylightChange(
-                        daylightSeconds,
-                        winterStartSeconds,
-                      )}
-                    </dd>
-                  </div>
+                  {selectedDateFormatted > "2026-12-21" && (
+                    <div className="flex gap-1">
+                      <dt>vs. winter start</dt>
+                      <dd className="order-first text-solara-foreground">
+                        {formatDaylightChange(
+                          daylightSeconds,
+                          winterStartSeconds,
+                        )}
+                      </dd>
+                    </div>
+                  )}
                   <div className="flex gap-1">
                     <dt>vs. previous day</dt>
                     <dd className="order-first text-solara-foreground">
