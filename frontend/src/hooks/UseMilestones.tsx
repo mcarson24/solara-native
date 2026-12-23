@@ -29,6 +29,7 @@ export const useMilestones = () => {
     const loadMilestones = async () => {
       try {
         const milestones = (await GetMilestones()) ?? []
+
         if (!active) return
 
         setMilestones(milestones)

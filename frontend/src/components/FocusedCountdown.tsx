@@ -12,11 +12,7 @@ const milestoneImages = import.meta.glob<string>("../assets/milestones/*.jpg", {
   import: "default",
 })
 
-type FocusedCountdownProps = {
-  milestone: Milestone
-}
-
-export const FocusedCountdown = ({ milestone }: FocusedCountdownProps) => {
+export const FocusedCountdown = ({ milestone }: { milestone: Milestone }) => {
   const renderer = ({
     days,
     hours,
@@ -45,22 +41,20 @@ export const FocusedCountdown = ({ milestone }: FocusedCountdownProps) => {
     )
   }
 
-  const date = () => moment(milestone.date)
+  const readableDate = () => moment(milestone.date).format("LLL")
 
-  const readableDate = () => {
-    return date().format("LLL")
-  }
+  const completed = (milestone: Milestone) =>
+    moment(new Date()) > moment(milestone.date)
 
   const Icon = MilestoneIcon({ icon: milestone.icon })
   const image =
     milestoneImages[`../assets/milestones/${milestone.image}`] ??
-    milestoneImages["../assets/milestones/default.jpg"] ??
-    "/bg-desktop.jpg"
+    milestoneImages["../assets/milestones/default.jpg"]
 
   return (
     <section
       id="featured-event"
-      className="relative isolate overflow-hidden rounded-3xl border border-solara-border bg-[#20231f] min-h-[400px] shadow-2xl shadow-black/20"
+      className={`relative isolate overflow-hidden rounded-3xl border ${completed(milestone) ? "border-solara-accent" : "border-solara-border"} bg-[#20231f] min-h-[400px] shadow-2xl shadow-black/20`}
     >
       <div className="absolute inset-0 -z-10">
         <img
@@ -75,7 +69,7 @@ export const FocusedCountdown = ({ milestone }: FocusedCountdownProps) => {
           className="w-full h-full object-cover"
         />
 
-        <div className="absolute inset-0 bg-linear-to-t from-[#101a14] via-[#101a14]/80 to-[#101a14]/10"></div>
+        <div className="absolute inset-0 bg-linear-to-t from-[#101a14] via-[#101a14]/60 to-[#101a14]/10"></div>
         <div className="absolute inset-0 bg-linear-to-r from-[#101a14]/60 to-transparent"></div>
       </div>
 
@@ -84,7 +78,7 @@ export const FocusedCountdown = ({ milestone }: FocusedCountdownProps) => {
           <div>
             <h2
               id="featured-title"
-              className="font-heading text-3xl sm:text-4xl text-white font-bold mt-4 tracking-tight"
+              className="font-heading text-3xl sm:text-4xl text-white font-bold mt-4 tracking-wide"
             >
               {milestone.title}
             </h2>
@@ -101,7 +95,7 @@ export const FocusedCountdown = ({ milestone }: FocusedCountdownProps) => {
           <div className="min-w-0">
             <Countdown
               renderer={renderer}
-              date={date().valueOf()}
+              date={milestone.date}
               daysInHours={false}
             />
           </div>

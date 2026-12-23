@@ -65,7 +65,7 @@ export const MilestoneList = ({
       </header>
       <div className="flex items-center justify-between gap-2 px-4.75 pb-2.5 text-solara-muted font-semibold tracking-[0.08em]">
         <h2 id="milestones-heading" className="text-[11px] uppercase">
-          Milestones{" "}
+          Milestones
         </h2>
         <div className="text-[9px]">
           <span className="ml-1.25 text-[9px] tabular-nums">
