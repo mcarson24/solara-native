@@ -56,7 +56,7 @@ function elements(node) {
   return [node, ...React.Children.toArray(node.props?.children).flatMap(elements)]
 }
 
-function createPanel(data, error) {
+function createPanel(data, error, milestones = []) {
   const runtime = createHookRuntime()
   const requests = []
   const DayPicker = () => null
@@ -67,7 +67,9 @@ function createPanel(data, error) {
       "@daypicker/react": { DayPicker },
       "@wailsio/runtime": { Events: { Emit: async () => {} } },
       "../../bindings/events": {},
-      "../../bindings/changeme/milestonesservice": { GetMilestones: async () => [] },
+      "../../bindings/changeme/milestonesservice": {
+        GetMilestones: async () => milestones,
+      },
       "../../bindings/changeme/suntimesservice": {
         SunTimesBetween: async (...args) => {
           requests.push(args)
@@ -76,8 +78,6 @@ function createPanel(data, error) {
         },
       },
       "../hooks/useThemeToggle": { useAppearance: () => ({ error: null }) },
-      "./Countdown": { MenuBarCountdownRenderer: () => null },
-      "react-countdown": { default: () => null, __esModule: true },
     },
   )
   const render = () => runtime.render(() => MenuBarPanel())
@@ -125,6 +125,77 @@ test("panel updates both comparisons on selection without additional requests", 
   assert.match(dstDay, /11h 47m 0s/)
   assert.match(dstDay, /\+2m 0s/)
   assert.deepEqual(panel.requests, [["2026-11-30", "2027-03-31"]])
+  cleanup()
+})
+
+test("ordinary dates have a persistent heading, sun icons, and attribution below changes", async () => {
+  const panel = createPanel({
+    "2026-12-22": sunTimes("2026-12-22", 32404),
+    "2026-12-23": sunTimes("2026-12-23", 32412),
+  })
+  panel.render()
+  const cleanup = panel.mount()
+  await flush()
+  panel.select(new Date(2026, 11, 22))
+  const tree = panel.render()
+  const html = renderToStaticMarkup(tree)
+  const heading = elements(tree).find((node) =>
+    node.props?.id === "selected-date-heading")
+  assert.match(renderToStaticMarkup(heading), /Tuesday, December 22/)
+  assert.match(html, /dateTime="2026-12-22"/i)
+  assert.match(html, /aria-label="Sunrise"/)
+  assert.match(html, /aria-label="Sunset"/)
+  assert.ok(html.indexOf("Tuesday, December 22") < html.indexOf("daylight summary"))
+  assert.ok(html.indexOf("vs. previous day") < html.indexOf("Sunrise-Sunset.org"))
+  assert.doesNotMatch(html, /No milestones|countdown/i)
+  const toggle = () => elements(panel.render()).find((node) =>
+    node.props?.["aria-controls"] === "selected-day-daylight")
+  const extraInfo = () => elements(panel.render()).find((node) =>
+    node.props?.id === "selected-day-daylight")
+  assert.equal(toggle().props["aria-expanded"], false)
+  assert.equal(extraInfo().props.hidden, true)
+  assert.doesNotMatch(html, /Daylight details|<details/)
+  assert.ok(html.indexOf("daylight summary") < html.indexOf('aria-label="Sunrise"'))
+  toggle().props.onClick()
+  assert.equal(toggle().props["aria-expanded"], true)
+  assert.equal(extraInfo().props.hidden, false)
+  toggle().props.onClick()
+  assert.equal(extraInfo().props.hidden, true)
+  toggle().props.onClick()
+  panel.select(new Date(2026, 11, 23))
+  assert.match(renderToStaticMarkup(panel.render()), /Wednesday, December 23/)
+  assert.equal(toggle().props["aria-expanded"], false)
+  assert.equal(extraInfo().props.hidden, true)
+  cleanup()
+})
+
+test("milestones stay fully visible above sun times and expandable daylight details", async () => {
+  const panel = createPanel({
+    "2026-12-21": sunTimes("2026-12-21", 32400),
+  }, null, [{
+    id: 1,
+    title: "Winter Solstice",
+    date: "2026-12-21T15:51:00",
+    info: "The shortest day and longest night of the year.",
+  }])
+  panel.render()
+  const cleanup = panel.mount()
+  await flush()
+  panel.select(new Date(2026, 11, 21))
+  const tree = panel.render()
+  const html = renderToStaticMarkup(tree)
+  const extraInfo = elements(tree).find((node) =>
+    node.props?.id === "selected-day-daylight")
+  assert.match(html, /Monday, December 21/)
+  assert.match(html, /<h3[^>]*>Winter Solstice/)
+  assert.match(html, /The shortest day and longest night/)
+  assert.equal(extraInfo.props.hidden, true)
+  const disclosureHtml = renderToStaticMarkup(extraInfo)
+  assert.match(disclosureHtml, /Selected day daylight summary/)
+  assert.doesNotMatch(disclosureHtml, /Winter Solstice|The shortest day/)
+  assert.ok(html.indexOf("The shortest day") < html.indexOf('aria-label="Sunrise"'))
+  assert.ok(html.indexOf("The shortest day") < html.indexOf('id="selected-day-daylight"'))
+  assert.ok(html.indexOf("Monday, December 21") < html.indexOf("Winter Solstice"))
   cleanup()
 })
 

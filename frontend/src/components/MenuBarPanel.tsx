@@ -1,9 +1,8 @@
 import { useEffect, useState } from "react"
 import { DayPicker } from "@daypicker/react"
 import { Events } from "@wailsio/runtime"
-import { PowerOff, Settings, Sunrise, Sunset } from "lucide-react"
+import { ChevronDown, PowerOff, Settings, Sunrise, Sunset } from "lucide-react"
 import moment from "moment"
-import Countdown from "react-countdown"
 
 import { type Milestone, type SunTimeData } from "../../bindings/changeme"
 import { GetMilestones } from "../../bindings/changeme/milestonesservice"
@@ -14,8 +13,6 @@ import {
   formatDaylightDuration,
   getDaylightSeconds,
 } from "../utils/daylight"
-
-import { MenuBarCountdownRenderer } from "./Countdown"
 
 import "../../bindings/events"
 
@@ -38,6 +35,7 @@ export const MenuBarPanel = () => {
   >({})
   const [sunTimesError, setSunTimesError] = useState<string | null>(null)
   const [sunTimesLoading, setSunTimesLoading] = useState<boolean>(false)
+  const [daylightExpanded, setDaylightExpanded] = useState(false)
 
   const [milestones, setMilestones] = useState<Milestone[]>([])
   const [loading, setLoading] = useState(true)
@@ -53,7 +51,9 @@ export const MenuBarPanel = () => {
   const sunTimes = sunTimesByDate[selectedDateFormatted] ?? null
   const daylightSeconds = getDaylightSeconds(sunTimes ?? undefined)
   const previousDaySeconds = getDaylightSeconds(
-    sunTimesByDate[moment(selectedDate).subtract(1, "day").format("YYYY-MM-DD")],
+    sunTimesByDate[
+      moment(selectedDate).subtract(1, "day").format("YYYY-MM-DD")
+    ],
   )
   const winterStartSeconds = getDaylightSeconds(sunTimesByDate["2026-12-21"])
 
@@ -120,6 +120,7 @@ export const MenuBarPanel = () => {
 
   const selectDay = (date: Date) => {
     setSelectedDate(date)
+    setDaylightExpanded(false)
 
     const match = datedMilestones.find(
       ({ date: milestoneDate }) =>
@@ -136,16 +137,6 @@ export const MenuBarPanel = () => {
   const selectedMilestones = datedMilestones.filter(
     ({ date }) => date.toDateString() === selectedDate.toDateString(),
   )
-
-  const getNextMilestoneDate = (day: Date) => {
-    const nextMilestone = datedMilestones.find(
-      ({ date }) => date.getTime() >= new Date().getTime(),
-    )
-
-    if (nextMilestone === undefined) return null
-
-    return nextMilestone.date
-  }
 
   const requestAction = async (
     action: "ui:open-main" | "ui:open-settings" | "ui:quit",
@@ -170,8 +161,8 @@ export const MenuBarPanel = () => {
   }
 
   return (
-    <main className="flex flex-col h-dvh gap-3 overflow-y-auto p-5 text-solara-foreground">
-      <div className="flex justify-between px-2 pb-2 text-solara-accent border-b border-solara-border">
+    <main className="flex flex-col h-dvh gap-2 overflow-y-auto p-4 text-solara-foreground">
+      <div className="flex shrink-0 justify-between px-2 pb-2 text-solara-accent border-b border-solara-border">
         <button
           className="font-heading p-3 -ml-2 py-2 text-lg font-bold hover:cursor-pointer"
           onClick={() => void requestAction("ui:open-main")}
@@ -208,114 +199,132 @@ export const MenuBarPanel = () => {
       />
 
       <section
-        aria-labelledby="selected-milesetone-heading"
-        className="flex flex-1 flex-col gap-3 border-t border-solara-border pt-3"
+        aria-labelledby="selected-date-heading"
+        className="flex shrink-0 flex-col gap-2 border-t border-solara-border pt-2"
       >
-        {selectedMilestones && loading ? (
-          <p role="status" className="text-sm">
-            Loading Milestones...
+        <h2
+          id="selected-date-heading"
+          className="font-heading text-sm font-bold text-solara-accent"
+        >
+          <button
+            type="button"
+            aria-expanded={daylightExpanded}
+            aria-controls={sunTimes ? "selected-day-daylight" : undefined}
+            disabled={!sunTimes}
+            onClick={() => setDaylightExpanded((expanded) => !expanded)}
+            className="flex w-full cursor-pointer items-center justify-between gap-2 rounded-sm text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solara-accent disabled:cursor-default"
+          >
+            <time dateTime={selectedDateFormatted}>
+              {moment(selectedDate).format("dddd, MMMM D")}
+            </time>
+            {sunTimes && (
+              <ChevronDown
+                aria-hidden="true"
+                size={16}
+                className={daylightExpanded ? "rotate-180" : ""}
+              />
+            )}
+          </button>
+        </h2>
+        {loading ? (
+          <p role="status" className="text-xs text-solara-muted">
+            Loading milestones...
           </p>
         ) : milestoneError ? (
-          <p role="alert" className="text-sm text-solara-accent">
+          <p role="alert" className="text-xs text-solara-accent">
             Unable to load milestones: {milestoneError}
           </p>
-        ) : selectedMilestones.length === 0 ? (
-          <div className="flex flex-1 flex-col">
-            <div className="flex flex-row items-center justify-between">
-              <h3 className="text-sm mb-2 font-semibold text-solara-accent">
-                No milestones
-              </h3>
-              <p className="text-xs text-solara-muted">
-                {moment(selectedDate).format("MMM. Do")}
-              </p>
-            </div>
-            <Countdown
-              renderer={MenuBarCountdownRenderer}
-              date={getNextMilestoneDate(new Date()) ?? new Date()}
-            />
-          </div>
-        ) : (
-          <ul className="flex flex-col gap-3">
+        ) : selectedMilestones.length > 0 ? (
+          <ul className="flex flex-col gap-2 border-b border-solara-border pb-2">
             {selectedMilestones.map(({ milestone, date }) => (
-              <li
-                key={milestone.id}
-                className="flex flex-col gap-1 rounded-lg bg-solara surface py-1"
-              >
-                <div className="flex flex-row items-center justify-between">
-                  <h3 className="text-sm font-semibold text-solara-accent">
+              <li key={milestone.id} className="flex flex-col gap-1">
+                <div className="flex items-baseline justify-between gap-2">
+                  <h3 className="font-heading text-sm font-bold text-solara-accent">
                     {milestone.title}
                   </h3>
-                  <p className="text-xs text-solara-muted">
-                    {moment(date).format("MMM. Do h:mmA")}
-                  </p>
+                  <span className="shrink-0 text-xs text-solara-muted">
+                    {moment(date).format("h:mmA")}
+                  </span>
                 </div>
                 <p className="text-xs leading-relaxed">{milestone.info}</p>
               </li>
             ))}
           </ul>
-        )}
-        <div>
-          <div className="flex-none text-xs text-solara-muted">
-            {sunTimesLoading ? (
-              "Grabbing sunrise and sunset times..."
-            ) : sunTimesError ? (
-              "Times unavailable"
-            ) : sunTimes ? (
-              <div className="flex flex-col gap-3">
-                <div className="flex flex-row justify-between items-center">
-                  <p className="flex flex-row items-center text-xs text-solara-muted">
-                    <Sunrise height={18} width={18} />
-                    <span className="mx-2">
-                      {new Intl.DateTimeFormat("en-us", {
-                        hour: "numeric",
-                        minute: "2-digit",
-                        timeZone: "America/New_York",
-                      }).format(new Date(sunTimes.sunrise))}
-                    </span>
-                    <Sunset height={18} width={18} />
-                    <span className="flex flex-row ml-2 text-xs text-solara-muted">
-                      {new Intl.DateTimeFormat("en-us", {
-                        hour: "numeric",
-                        minute: "2-digit",
-                        timeZone: "America/New_York",
-                      }).format(new Date(sunTimes.sunset))}
-                    </span>
-                  </p>
-                  <div>
-                    from{" "}
-                    <a
-                      href="https://sunrise-sunset.org/"
-                      target="_blank"
-                      rel="noreferrer"
-                      className="underline"
-                    >
-                      Sunrise-Sunset.org
-                    </a>
-                  </div>
-                </div>
+        ) : null}
+        <div className="text-xs text-solara-muted">
+          {sunTimesLoading ? (
+            "Grabbing sunrise and sunset times..."
+          ) : sunTimesError ? (
+            "Times unavailable"
+          ) : sunTimes ? (
+            <div className="flex flex-col gap-2">
+              <div id="selected-day-daylight" hidden={!daylightExpanded}>
                 <dl
                   aria-label="Selected day daylight summary"
-                  className="grid grid-cols-[1fr_auto] gap-x-3 gap-y-1 tabular-nums"
+                  className="flex flex-wrap gap-x-3 gap-y-1 tabular-nums"
                 >
-                  <dt>Total daylight</dt>
-                  <dd className="text-solara-foreground">
-                    {daylightSeconds === null
-                      ? "Unavailable"
-                      : formatDaylightDuration(daylightSeconds)}
-                  </dd>
-                  <dt>vs. winter start (Dec 21)</dt>
-                  <dd className="text-solara-foreground">
-                    {formatDaylightChange(daylightSeconds, winterStartSeconds)}
-                  </dd>
-                  <dt>vs. previous day</dt>
-                  <dd className="text-solara-foreground">
-                    {formatDaylightChange(daylightSeconds, previousDaySeconds)}
-                  </dd>
+                  <div className="flex w-full items-baseline gap-1 text-solara-foreground">
+                    <dt>daylight</dt>
+                    <dd className="order-first font-semibold">
+                      {daylightSeconds === null
+                        ? "Unavailable"
+                        : formatDaylightDuration(daylightSeconds)}
+                    </dd>
+                  </div>
+                  <div className="flex gap-1">
+                    <dt>vs. winter start</dt>
+                    <dd className="order-first text-solara-foreground">
+                      {formatDaylightChange(
+                        daylightSeconds,
+                        winterStartSeconds,
+                      )}
+                    </dd>
+                  </div>
+                  <div className="flex gap-1">
+                    <dt>vs. previous day</dt>
+                    <dd className="order-first text-solara-foreground">
+                      {formatDaylightChange(
+                        daylightSeconds,
+                        previousDaySeconds,
+                      )}
+                    </dd>
+                  </div>
                 </dl>
               </div>
-            ) : null}
-          </div>
+              <p className="flex items-center gap-2">
+                <Sunrise aria-label="Sunrise" height={18} width={18} />
+                <span>
+                  {new Intl.DateTimeFormat("en-us", {
+                    hour: "numeric",
+                    minute: "2-digit",
+                    timeZone: "America/New_York",
+                  }).format(new Date(sunTimes.sunrise))}
+                </span>
+                <Sunset aria-label="Sunset" height={18} width={18} />
+                <span>
+                  {new Intl.DateTimeFormat("en-us", {
+                    hour: "numeric",
+                    minute: "2-digit",
+                    timeZone: "America/New_York",
+                  }).format(new Date(sunTimes.sunset))}
+                </span>
+              </p>
+            </div>
+          ) : null}
         </div>
+        {!sunTimesLoading && !sunTimesError && sunTimes && (
+          <p className="text-xs text-solara-muted">
+            Sun times from{" "}
+            <a
+              href="https://sunrise-sunset.org/"
+              target="_blank"
+              rel="noreferrer"
+              className="underline"
+            >
+              Sunrise-Sunset.org
+            </a>
+          </p>
+        )}
       </section>
 
       {appearanceError && (
