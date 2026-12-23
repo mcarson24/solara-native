@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react"
 import { DayPicker } from "@daypicker/react"
 import { Events } from "@wailsio/runtime"
-import { ChevronDown, PowerOff, Settings, Sunrise, Sunset } from "lucide-react"
+import { PowerOff, Settings, Sunrise, Sunset } from "lucide-react"
 import moment from "moment"
 
 import { type Milestone, type SunTimeData } from "../../bindings/changeme"
@@ -63,7 +63,6 @@ export const MenuBarPanel = () => {
   >({})
   const [sunTimesError, setSunTimesError] = useState<string | null>(null)
   const [sunTimesLoading, setSunTimesLoading] = useState<boolean>(false)
-  const [daylightExpanded, setDaylightExpanded] = useState(false)
 
   const [milestones, setMilestones] = useState<Milestone[]>([])
   const [loading, setLoading] = useState(true)
@@ -148,7 +147,6 @@ export const MenuBarPanel = () => {
 
   const selectDay = (date: Date) => {
     setSelectedDate(date)
-    setDaylightExpanded(false)
 
     const match = datedMilestones.find(
       ({ date: milestoneDate }) =>
@@ -236,25 +234,9 @@ export const MenuBarPanel = () => {
               id="selected-date-heading"
               className="font-heading text-sm font-bold text-solara-accent"
             >
-              <button
-                type="button"
-                aria-expanded={daylightExpanded}
-                aria-controls={sunTimes ? "selected-day-daylight" : undefined}
-                disabled={!sunTimes}
-                onClick={() => setDaylightExpanded((expanded) => !expanded)}
-                className="flex w-full cursor-pointer items-center justify-between gap-2 rounded-sm text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solara-accent disabled:cursor-default"
-              >
-                <time dateTime={selectedDateFormatted}>
-                  {moment(selectedDate).format("dddd, MMMM D")}
-                </time>
-                {sunTimes && (
-                  <ChevronDown
-                    aria-hidden="true"
-                    size={16}
-                    className={daylightExpanded ? "rotate-180" : ""}
-                  />
-                )}
-              </button>
+              <time dateTime={selectedDateFormatted}>
+                {moment(selectedDate).format("dddd, MMMM D")}
+              </time>
             </h2>
             {loading ? (
               <p role="status" className="text-xs text-solara-muted">
@@ -284,40 +266,45 @@ export const MenuBarPanel = () => {
             {!sunTimesLoading && !sunTimesError && sunTimes && (
               <div
                 id="selected-day-daylight"
-                hidden={!daylightExpanded}
                 className="text-xs text-solara-muted"
               >
                 <dl
                   aria-label="Selected day daylight summary"
                   className="flex flex-wrap gap-x-3 gap-y-1 tabular-nums"
                 >
-                  <div className="flex w-full items-baseline gap-1 text-solara-foreground">
-                    <dt>of daylight</dt>
-                    <dd className="order-first font-semibold">
-                      {daylightSeconds === null
-                        ? "Unavailable"
-                        : formatDaylightDuration(daylightSeconds)}
-                    </dd>
-                  </div>
-                  {selectedDateFormatted > "2026-12-21" && (
-                    <div className="flex gap-1">
-                      <dt>vs. winter start</dt>
-                      <dd className="order-first text-solara-foreground">
-                        {formatDaylightChange(
-                          daylightSeconds,
-                          winterStartSeconds,
-                        )}
+                  <div className="flex justify-between w-full items-baseline gap-1 text-solara-foreground">
+                    <div className="flex flex-row">
+                      <dt> of daylight</dt>
+                      <dd className="pr-1 order-first font-semibold">
+                        {daylightSeconds === null
+                          ? "Unavailable"
+                          : formatDaylightDuration(daylightSeconds)}
                       </dd>
                     </div>
-                  )}
-                  <div className="flex gap-1">
-                    <dt>vs. previous day</dt>
-                    <dd className="order-first text-solara-foreground">
-                      {formatDaylightChange(
-                        daylightSeconds,
-                        previousDaySeconds,
-                      )}
-                    </dd>
+                    <div className="flex flex-row justify-end">
+                      <div className="flex flex-col text-solara-muted text-xs">
+                        {selectedDateFormatted > "2026-12-21" && (
+                          <div className="flex gap-1">
+                            <dt>vs. winter start</dt>
+                            <dd className="order-first text-solara-foreground">
+                              {formatDaylightChange(
+                                daylightSeconds,
+                                winterStartSeconds,
+                              )}
+                            </dd>
+                          </div>
+                        )}
+                        <div className="flex gap-1">
+                          <dt>vs. previous day</dt>
+                          <dd className="order-first text-solara-foreground">
+                            {formatDaylightChange(
+                              daylightSeconds,
+                              previousDaySeconds,
+                            )}
+                          </dd>
+                        </div>
+                      </div>
+                    </div>
                   </div>
                 </dl>
               </div>

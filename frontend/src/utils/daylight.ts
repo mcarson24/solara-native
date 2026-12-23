@@ -19,16 +19,10 @@ export const formatDaylightDuration = (seconds: number): string => {
   const hours = Math.floor(total / 3600)
   const minutes = Math.floor((total % 3600) / 60)
   const remainder = String(total % 60).padStart(2, "0")
-
-  if (total < 60) return `${total}s`
-
-  return [
-    hours > 0 ? `${hours}:` : null,
-    hours > 0 || minutes > 0 ? `${String(minutes).padStart(2, "0")}:` : null,
-    `${remainder}`,
-  ]
-    .filter(Boolean)
-    .join("")
+  if (hours > 0) {
+    return `${hours}:${String(minutes).padStart(2, "0")}:${remainder}`
+  }
+  return minutes > 0 ? `${minutes}:${remainder}` : remainder
 }
 
 export const formatDaylightChange = (
@@ -39,5 +33,9 @@ export const formatDaylightChange = (
 
   const change = Math.round(seconds - referenceSeconds)
   const sign = change > 0 ? "+" : change < 0 ? "−" : ""
-  return `${sign}${formatDaylightDuration(change)}`
+  const magnitude = Math.abs(change)
+  const duration = magnitude < 60
+    ? `${magnitude}s`
+    : formatDaylightDuration(magnitude)
+  return `${sign}${duration}`
 }

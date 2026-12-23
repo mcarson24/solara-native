@@ -43,28 +43,30 @@ test("missing or invalid daylight data is unavailable rather than zero", () => {
 
 test("durations and signed changes retain seconds and round before formatting", () => {
   assert.equal(formatDaylightDuration(32484), "9:01:24")
-  assert.equal(formatDaylightDuration(59.6), "01:00")
-  assert.equal(formatDaylightChange(32484, 32400), "+01:24")
+  assert.equal(formatDaylightDuration(59.6), "1:00")
+  assert.equal(formatDaylightChange(32484, 32400), "+1:24")
   assert.equal(formatDaylightChange(32400, 32448), "−48s")
   assert.equal(formatDaylightChange(32400, 32400), "0s")
   assert.equal(formatDaylightChange(32400, 32400.4), "0s")
   assert.equal(formatDaylightChange(39601, 32400), "+2:00:01")
 })
 
-test("duration fields are padded and omitted consistently at minute and hour boundaries", () => {
+test("durations pad seconds and only pad minutes when hours are present", () => {
   for (const [seconds, expected] of [
-    [0, "0s"],
-    [4, "4s"],
-    [9, "9s"],
-    [10, "10s"],
-    [22, "22s"],
-    [59, "59s"],
-    [59.4, "59s"],
-    [59.6, "01:00"],
-    [60, "01:00"],
+    [0, "00"],
+    [4, "04"],
+    [9, "09"],
+    [10, "10"],
+    [22, "22"],
+    [59, "59"],
+    [59.4, "59"],
+    [59.6, "1:00"],
+    [60, "1:00"],
+    [442, "7:22"],
     [3599, "59:59"],
     [3599.6, "1:00:00"],
     [3600, "1:00:00"],
+    [4164, "1:09:24"],
     [86400, "24:00:00"],
   ]) {
     assert.equal(formatDaylightDuration(seconds), expected)
@@ -72,9 +74,13 @@ test("duration fields are padded and omitted consistently at minute and hour bou
   assert.equal(formatDaylightChange(32404, 32400), "+4s")
   assert.equal(formatDaylightChange(32422, 32400), "+22s")
   assert.equal(formatDaylightChange(32400, 32404), "−4s")
-  assert.equal(formatDaylightChange(32400, 32484), "−01:24")
-  assert.equal(formatDaylightChange(32460, 32400), "+01:00")
-  assert.equal(formatDaylightChange(32400, 32459.6), "−01:00")
+  assert.equal(formatDaylightChange(32400, 32484), "−1:24")
+  assert.equal(formatDaylightChange(32460, 32400), "+1:00")
+  assert.equal(formatDaylightChange(32400, 32459.6), "−1:00")
+  assert.equal(formatDaylightChange(32842, 32400), "+7:22")
+  assert.equal(formatDaylightChange(32400, 32842), "−7:22")
+  assert.equal(formatDaylightChange(36564, 32400), "+1:09:24")
+  assert.equal(formatDaylightChange(32400, 36564), "−1:09:24")
 })
 
 function elements(node) {
@@ -145,7 +151,7 @@ test("panel updates both comparisons on selection without additional requests", 
   await flush()
   const firstDay = panel.select(new Date(2026, 11, 1))
   assert.match(firstDay, /9:09:12/)
-  assert.doesNotMatch(firstDay, /vs. winter start|\+09:12/)
+  assert.doesNotMatch(firstDay, /vs. winter start|\+9:12/)
   assert.match(firstDay, /−48s/)
   const solstice = panel.select(new Date(2026, 11, 21))
   assert.doesNotMatch(solstice, /vs. winter start|>0s</)
@@ -155,12 +161,12 @@ test("panel updates both comparisons on selection without additional requests", 
   assert.equal((nextDay.match(/\+4s/g) ?? []).length, 2)
   const dstDay = panel.select(new Date(2027, 2, 14))
   assert.match(dstDay, /11:47:00/)
-  assert.match(dstDay, /\+02:00/)
+  assert.match(dstDay, /\+2:00/)
   assert.deepEqual(panel.requests, [["2026-11-30", "2027-03-31"]])
   cleanup()
 })
 
-test("ordinary dates have a persistent heading, sun icons, and attribution below changes", async () => {
+test("ordinary dates show daylight information without a toggle and retain the sun-times footer", async () => {
   const panel = createPanel({
     "2026-12-22": sunTimes("2026-12-22", 32404),
     "2026-12-23": sunTimes("2026-12-23", 32412),
@@ -189,28 +195,21 @@ test("ordinary dates have a persistent heading, sun icons, and attribution below
   assert.match(footerHtml, /Sunrise-Sunset.org/)
   assert.doesNotMatch(footerHtml, /daylight summary|Winter Solstice/)
   assert.doesNotMatch(html, /No milestones|countdown/i)
-  const toggle = () => elements(panel.render()).find((node) =>
-    node.props?.["aria-controls"] === "selected-day-daylight")
   const extraInfo = () => elements(panel.render()).find((node) =>
     node.props?.id === "selected-day-daylight")
-  assert.equal(toggle().props["aria-expanded"], false)
-  assert.equal(extraInfo().props.hidden, true)
+  assert.equal(elements(heading).some((node) => node.type === "button"), false)
+  assert.equal(extraInfo().props.hidden, undefined)
+  assert.match(renderToStaticMarkup(extraInfo()), /9:00:04/)
+  assert.doesNotMatch(html, /aria-expanded|lucide-chevron-down/)
   assert.doesNotMatch(html, /Daylight details|<details/)
   assert.ok(html.indexOf("daylight summary") < html.indexOf('aria-label="Sunrise"'))
-  toggle().props.onClick()
-  assert.equal(toggle().props["aria-expanded"], true)
-  assert.equal(extraInfo().props.hidden, false)
-  toggle().props.onClick()
-  assert.equal(extraInfo().props.hidden, true)
-  toggle().props.onClick()
-  panel.select(new Date(2026, 11, 23))
+  assert.match(panel.select(new Date(2026, 11, 23)), /\+8s/)
   assert.match(renderToStaticMarkup(panel.render()), /Wednesday, December 23/)
-  assert.equal(toggle().props["aria-expanded"], false)
-  assert.equal(extraInfo().props.hidden, true)
+  assert.equal(extraInfo().props.hidden, undefined)
   cleanup()
 })
 
-test("milestones stay fully visible above sun times and expandable daylight details", async () => {
+test("milestones stay fully visible above daylight information and sun times", async () => {
   const panel = createPanel({
     "2026-12-21": sunTimes("2026-12-21", 32400),
   }, null, [{
@@ -230,10 +229,10 @@ test("milestones stay fully visible above sun times and expandable daylight deta
   assert.match(html, /Monday, December 21/)
   assert.match(html, /<h3[^>]*>Winter Solstice/)
   assert.match(html, /The shortest day and longest night/)
-  assert.equal(extraInfo.props.hidden, true)
-  const disclosureHtml = renderToStaticMarkup(extraInfo)
-  assert.match(disclosureHtml, /Selected day daylight summary/)
-  assert.doesNotMatch(disclosureHtml, /Winter Solstice|The shortest day/)
+  assert.equal(extraInfo.props.hidden, undefined)
+  const daylightHtml = renderToStaticMarkup(extraInfo)
+  assert.match(daylightHtml, /Selected day daylight summary/)
+  assert.doesNotMatch(daylightHtml, /Winter Solstice|The shortest day/)
   assert.ok(html.indexOf("The shortest day") < html.indexOf('aria-label="Sunrise"'))
   assert.ok(html.indexOf("The shortest day") < html.indexOf('id="selected-day-daylight"'))
   assert.ok(html.indexOf("Monday, December 21") < html.indexOf("Winter Solstice"))
