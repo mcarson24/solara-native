@@ -1,9 +1,27 @@
 package main
 
 import (
+	"encoding/json"
+	"reflect"
 	"testing"
 	"time"
 )
+
+func TestGetMilestonesPreservesDefinitions(t *testing.T) {
+	var expected []Milestone
+	if err := json.Unmarshal(milestoneData, &expected); err != nil {
+		t.Fatal(err)
+	}
+
+	milestones, err := NewMilestonesService().GetMilestones()
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if !reflect.DeepEqual(milestones, expected) {
+		t.Fatalf("milestones changed during conversion:\ngot:  %#v\nwant: %#v", milestones, expected)
+	}
+}
 
 func TestGetMilestonesOutsideProjectDirectory(t *testing.T) {
 	t.Chdir(t.TempDir())
