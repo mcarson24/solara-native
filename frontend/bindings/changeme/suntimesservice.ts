@@ -10,7 +10,7 @@ import { Call as $Call, CancellablePromise as $CancellablePromise } from "@wails
 import * as $models from "./models.js";
 
 /**
- * Query the Sunrise-Sunset API for data on a range of dates (Dec. - Mar. will grab all necessary data for year)
+ * Query the Sunrise-Sunset API for data on a range of dates.
  */
 export function SunTimesBetween(startDate: string, endDate: string): $CancellablePromise<{ [_ in string]?: $models.SunTimeData } | null> {
     return $Call.ByID(2161923059, startDate, endDate);
