@@ -272,14 +272,16 @@ export const MenuBarPanel = () => {
                   aria-label="Selected day daylight summary"
                   className="flex flex-wrap gap-x-3 gap-y-1 tabular-nums"
                 >
-                  <div className="flex justify-between w-full items-baseline gap-1 text-solara-foreground">
-                    <div className="flex flex-row">
-                      <dt> of daylight</dt>
-                      <dd className="pr-1 order-first font-semibold">
-                        {daylightSeconds === null
-                          ? "Unavailable"
-                          : formatDaylightDuration(daylightSeconds)}
-                      </dd>
+                  <div className="flex justify-between w-full align-middle items-center gap-1 text-solara-foreground">
+                    <div className="flex flex-col justify-center">
+                      <div className="h-full flex flex-row">
+                        <dt> of daylight</dt>
+                        <dd className="pr-1 order-first font-semibold">
+                          {daylightSeconds === null
+                            ? "Unavailable"
+                            : formatDaylightDuration(daylightSeconds)}
+                        </dd>
+                      </div>
                     </div>
                     <div className="flex flex-row justify-end">
                       <div className="flex flex-col text-solara-muted text-xs">
