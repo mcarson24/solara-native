@@ -12,7 +12,11 @@
     "id": 2,
     "type": "fraction",
     "title": "Halfway point",
-    "date": "2027-02-03T12:00:00",
+    "rule": {
+      "kind": "winter_fraction",
+      "numerator": 1,
+      "denominator": 2
+    },
     "info": "The halfway point of winter. We are now closer to the first day of spring than the first day of winter.",
     "image": "groundhog.jpg",
     "icon": "Heart"
@@ -127,7 +131,11 @@
     "id": 16,
     "type": "fraction",
     "title": "1/10 of winter complete",
-    "date": "2026-12-29T21:36:00",
+    "rule": {
+      "kind": "winter_fraction",
+      "numerator": 1,
+      "denominator": 10
+    },
     "info": "One tenth of winter is behind us. The journey toward spring has begun.",
     "icon": "ClockExclamationPoint"
   },
@@ -135,7 +143,11 @@
     "id": 17,
     "type": "fraction",
     "title": "1/5 of winter complete",
-    "date": "2027-01-07T19:12:00",
+    "rule": {
+      "kind": "winter_fraction",
+      "numerator": 1,
+      "denominator": 5
+    },
     "info": "One fifth of winter is complete. We are 20% of the way to spring.",
     "icon": "ClockExclamationPoint"
   },
@@ -143,7 +155,11 @@
     "id": 18,
     "type": "fraction",
     "title": "1/4 of winter complete",
-    "date": "2027-01-12T06:00:00",
+    "rule": {
+      "kind": "winter_fraction",
+      "numerator": 1,
+      "denominator": 4
+    },
     "info": "The first quarter of winter is complete. A quarter of the journey to spring is behind us.",
     "icon": "ClockExclamationPoint"
   },
@@ -151,7 +167,11 @@
     "id": 19,
     "type": "fraction",
     "title": "3/10 of winter complete",
-    "date": "2027-01-16T16:48:00",
+    "rule": {
+      "kind": "winter_fraction",
+      "numerator": 3,
+      "denominator": 10
+    },
     "info": "Three tenths of winter is complete. We are 30% of the way to spring.",
     "icon": "ClockExclamationPoint"
   },
@@ -159,7 +179,11 @@
     "id": 20,
     "type": "fraction",
     "title": "1/3 of winter complete",
-    "date": "2027-01-19T16:00:00",
+    "rule": {
+      "kind": "winter_fraction",
+      "numerator": 1,
+      "denominator": 3
+    },
     "info": "One third of winter is behind us. Two months remain until spring.",
     "icon": "ClockExclamationPoint"
   },
@@ -167,7 +191,11 @@
     "id": 21,
     "type": "fraction",
     "title": "2/5 of winter complete",
-    "date": "2027-01-25T14:24:00",
+    "rule": {
+      "kind": "winter_fraction",
+      "numerator": 2,
+      "denominator": 5
+    },
     "info": "Two fifths of winter is complete. We are 40% of the way to spring.",
     "icon": "ClockExclamationPoint"
   },
@@ -175,7 +203,11 @@
     "id": 22,
     "type": "fraction",
     "title": "3/5 of winter complete",
-    "date": "2027-02-12T09:36:00",
+    "rule": {
+      "kind": "winter_fraction",
+      "numerator": 3,
+      "denominator": 5
+    },
     "info": "Three fifths of winter is complete. We are 60% of the way to spring.",
     "icon": "ClockExclamationPoint"
   },
@@ -183,7 +215,11 @@
     "id": 23,
     "type": "fraction",
     "title": "2/3 of winter complete",
-    "date": "2027-02-18T08:00:00",
+    "rule": {
+      "kind": "winter_fraction",
+      "numerator": 2,
+      "denominator": 3
+    },
     "info": "Two thirds of winter is behind us. Only one month remains until spring.",
     "icon": "ClockExclamationPoint"
   },
@@ -191,7 +227,11 @@
     "id": 24,
     "type": "fraction",
     "title": "7/10 of winter complete",
-    "date": "2027-02-21T07:12:00",
+    "rule": {
+      "kind": "winter_fraction",
+      "numerator": 7,
+      "denominator": 10
+    },
     "info": "Seven tenths of winter is complete. We are 70% of the way to spring.",
     "icon": "ClockExclamationPoint"
   },
@@ -199,7 +239,11 @@
     "id": 25,
     "type": "fraction",
     "title": "3/4 of winter complete",
-    "date": "2027-02-25T18:00:00",
+    "rule": {
+      "kind": "winter_fraction",
+      "numerator": 3,
+      "denominator": 4
+    },
     "info": "Three quarters of winter is complete. The final quarter before spring begins now.",
     "icon": "ClockExclamationPoint"
   },
@@ -207,7 +251,11 @@
     "id": 26,
     "type": "fraction",
     "title": "4/5 of winter complete",
-    "date": "2027-03-02T04:48:00",
+    "rule": {
+      "kind": "winter_fraction",
+      "numerator": 4,
+      "denominator": 5
+    },
     "info": "Four fifths of winter is complete. We are 80% of the way to spring.",
     "icon": "ClockExclamationPoint"
   },
@@ -215,7 +263,11 @@
     "id": 27,
     "type": "fraction",
     "title": "9/10 of winter complete",
-    "date": "2027-03-11T02:24:00",
+    "rule": {
+      "kind": "winter_fraction",
+      "numerator": 9,
+      "denominator": 10
+    },
     "info": "Nine tenths of winter is complete. Only a little over a week remains until spring.",
     "icon": "ClockExclamationPoint"
   },
