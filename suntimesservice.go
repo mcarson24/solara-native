@@ -13,13 +13,13 @@ import (
 
 type SunTimesService struct{}
 
-type solarLocation struct {
+type location struct {
 	latitude  float64
 	longitude float64
 	timezone  string
 }
 
-var defaultSolarLocation = solarLocation{
+var defaultLocation = location{
 	latitude:  39.95260,
 	longitude: -75.16517,
 	timezone:  "America/New_York",
@@ -53,10 +53,10 @@ type SunTimeData struct {
 
 // Query the Sunrise-Sunset API for data on a range of dates.
 func (s *SunTimesService) SunTimesBetween(startDate, endDate string) (map[string]SunTimeData, error) {
-	return s.sunTimesBetween(startDate, endDate, defaultSolarLocation)
+	return s.sunTimesBetween(startDate, endDate, defaultLocation)
 }
 
-func (s *SunTimesService) sunTimesBetween(startDate, endDate string, location solarLocation) (map[string]SunTimeData, error) {
+func (s *SunTimesService) sunTimesBetween(startDate, endDate string, location location) (map[string]SunTimeData, error) {
 	start, err := time.Parse(time.DateOnly, startDate)
 	if err != nil {
 		return nil, fmt.Errorf("invalid start date: %w", err)
@@ -118,10 +118,10 @@ func (s *SunTimesService) sunTimesBetween(startDate, endDate string, location so
 
 // Query Sunrise-Sunset API for data about a specific date
 func (s *SunTimesService) SunTimesOn(date string) (SunTimeData, error) {
-	return s.sunTimesOn(date, defaultSolarLocation)
+	return s.sunTimesOn(date, defaultLocation)
 }
 
-func (s *SunTimesService) sunTimesOn(date string, location solarLocation) (SunTimeData, error) {
+func (s *SunTimesService) sunTimesOn(date string, location location) (SunTimeData, error) {
 	if _, err := time.Parse(time.DateOnly, date); err != nil {
 		return SunTimeData{}, fmt.Errorf("invalid date: %w", err)
 	}
